@@ -6,7 +6,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2025-09-01",
   "workers_dev": true,
-  "observability": { "enabled": true },
+  // Logs al 10 %: cada petición cuenta contra la cuota diaria gratuita de Observability de la cuenta.
+  "observability": { "enabled": true, "head_sampling_rate": 0.1 },
   "durable_objects": {
     "bindings": [{ "name": "SPACE", "class_name": "KoraSpace" }]
   },
