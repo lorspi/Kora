@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.9.0] — 2026-12-22
+
+### Added
+
+- **Blobatares como avatar**
+  Cada usuario puede elegir entre su inicial (como hasta ahora) o un blobatar: un personaje generado en el propio navegador con la librería [blobatar](https://blobatar.dev) (MIT), sin pedir nada a ningún servidor, así que funciona igual en carpetas locales, sin conexión y en la nube. En **Proyecto → Usuarios del proyecto → Editar** se elige la forma (10), la expresión (14) y el tono (6); "Otra variante" cambia ojos y proporciones y "Sorpréndeme" lo elige todo al azar. El color del blobatar sigue al color del usuario. Cada usuario edita el suyo y un superadministrador puede editar el de cualquiera. El avatar se ve en la barra lateral, los responsables, los comentarios, las notas, la actividad, las menciones y quién está editando un documento. El blobatar ocupa todo el hueco del avatar, sin fondo ni borde, y no se solapa con los avatares vecinos.
+
+### Changed
+
+- **Menos registros en el backend de Cloudflare**
+  El backend guarda solo el 10 % de sus registros de actividad (logs), suficiente para diagnosticar problemas sin llenar la cuota de Cloudflare.
+
+### Security
+
+- **El backend de Cloudflare comprueba quién cambia los usuarios**
+  Hasta ahora, en los proyectos de Cloudflare cualquier persona con acceso podía reescribir la lista de usuarios (el perfil de otro, o hacerse superadministrador), y todos recibían los hashes de las contraseñas. Con el backend actualizado, iniciar sesión crea una sesión en el backend y este solo deja que cada usuario cambie su propio perfil; dar o quitar el rol de superadministrador, borrar usuarios y editar perfiles ajenos queda para los superadministradores. La contraseña la comprueba ahora el backend, y los hashes de las contraseñas solo se entregan a los superadministradores.
+
+  Requiere actualizar `cloudflare-backend` (por ejemplo con "Sync fork"). Tras actualizarlo, cada persona tendrá que iniciar sesión una vez más en los proyectos de Cloudflare. Con un backend anterior, Kora sigue funcionando como antes. En carpetas locales y en Firebase estas reglas solo se aplican en la interfaz, como hasta ahora.
+
 ## [1.8.0] — 2026-11-24
 
 ### Changed

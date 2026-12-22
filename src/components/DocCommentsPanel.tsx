@@ -19,6 +19,7 @@ import { useUI } from '../lib/ui';
 import { RichText, mentionedUserIds } from '../lib/richText';
 import MentionTextarea from './MentionTextarea';
 import type { DocCommentAnchor, DocCommentThread } from '../types';
+import { UserAvatar } from './UserAvatar';
 
 interface Props {
   threads: DocCommentThread[];
@@ -158,9 +159,7 @@ function ThreadCard({
           return (
             <div key={c.id} className="group/comment">
               <div className="flex items-center gap-1.5">
-                <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white uppercase shrink-0" style={{ backgroundColor: author?.avatarColor || '#64748b' }}>
-                  {(author?.name || c.userName).charAt(0)}
-                </span>
+                <UserAvatar user={author} name={c.userName} className="w-5 h-5 text-[9px]" />
                 <span className="text-[11px] font-bold text-foreground truncate">{author?.name || c.userName}</span>
                 <span className="text-[9px] text-muted-foreground shrink-0">{timeAgo(c.createdAt)}{c.editedAt ? ' · editado' : ''}</span>
                 {mentionsMe && <span className="text-[9px] font-bold text-bento-orange bg-bento-yellow-light px-1 rounded shrink-0">Te mencionó</span>}

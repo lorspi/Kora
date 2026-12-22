@@ -6,9 +6,11 @@
 import React, { useState, useEffect } from 'react';
 import { useProjectStore } from '../store';
 import { useUI } from '../lib/ui';
-import { SystemUser } from '../types';
+import { SystemUser, UserAvatar as UserAvatarConfig } from '../types';
 import JSZip from 'jszip';
 import CloudAccessCard from './CloudAccessCard';
+import AvatarEditor from './AvatarEditor';
+import { UserAvatar } from './UserAvatar';
 import {
   FloppyDisk as Save,
   Trash as Trash2,
@@ -124,6 +126,7 @@ export default function ProjectInfoCards() {
   const [editingUserId, setEditingUserId] = useState<string | null>(null);
   const [editName, setEditName] = useState('');
   const [editColor, setEditColor] = useState('');
+  const [editAvatar, setEditAvatar] = useState<UserAvatarConfig>({ style: 'initials' });
 
   useEffect(() => {
     setProjName(projectMeta?.name || '');
@@ -149,12 +152,13 @@ export default function ProjectInfoCards() {
     setEditingUserId(user.id);
     setEditName(user.name);
     setEditColor(user.avatarColor);
+    setEditAvatar(user.avatar ?? { style: 'initials' });
   };
 
   const handleSaveUserName = async (userId: string) => {
     if (!editName.trim()) return;
     try {
-      await updateUser(userId, { name: editName.trim(), avatarColor: editColor });
+      await updateUser(userId, { name: editName.trim(), avatarColor: editColor, avatar: editAvatar });
       setEditingUserId(null);
       toast('Usuario actualizado', 'success');
     } catch (e: any) {
@@ -367,12 +371,15 @@ export default function ProjectInfoCards() {
               className="flex items-center gap-3 bg-secondary rounded-xl p-3 border border-border"
             >
               {/* Avatar */}
-              <span
-                className="w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold text-white shrink-0 uppercase"
-                style={{ backgroundColor: user.avatarColor }}
-              >
-                {user.name.charAt(0)}
-              </span>
+              {editingUserId === user.id ? (
+                <UserAvatar
+                  user={{ ...user, name: editName || user.name, avatarColor: editColor }}
+                  avatar={editAvatar}
+                  className="w-7 h-7 text-[11px] self-start"
+                />
+              ) : (
+                <UserAvatar user={user} className="w-7 h-7 text-[11px]" />
+              )}
 
               {/* Info */}
               <div className="flex-1 min-w-0">
@@ -409,6 +416,11 @@ export default function ProjectInfoCards() {
                       <span className="text-[10px] text-muted-foreground font-semibold">Color:</span>
                       <UserColorPicker value={editColor} onChange={setEditColor} />
                     </div>
+                    <AvatarEditor
+                      user={{ id: user.id, name: editName || user.name, avatarColor: editColor }}
+                      value={editAvatar}
+                      onChange={setEditAvatar}
+                    />
                   </div>
                 ) : (
                   <div>

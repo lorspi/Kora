@@ -44,6 +44,7 @@ import NewProjectChooser from './NewProjectChooser';
 import { splitLeadingEmoji } from '../lib/emoji';
 import { TASK_DRAG_TYPE } from './ListViews';
 import { useMediaQuery, COMPACT_DESKTOP_QUERY } from '../hooks/useMediaQuery';
+import { UserAvatar } from './UserAvatar';
 
 export default function Sidebar() {
   const { 
@@ -328,12 +329,7 @@ export default function Sidebar() {
           <div className="bg-secondary rounded-xl p-2.5 border border-border flex flex-col gap-2">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 overflow-hidden">
-                <span 
-                  className="w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold text-white shrink-0 uppercase"
-                  style={{ backgroundColor: activeUser.avatarColor }}
-                >
-                  {activeUser.name.charAt(0)}
-                </span>
+                <UserAvatar user={activeUser} className="w-5 h-5 text-[10px]" />
                 <span className="text-xs font-semibold text-foreground truncate block">
                   {activeUser.name}
                 </span>

@@ -3,12 +3,45 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+/** Shapes of a blobatar body (see lib/avatar.ts). */
+export type BlobatarShape =
+  | 'round' | 'organic' | 'boxy' | 'capsule' | 'nub'
+  | 'cloud' | 'droplet' | 'hexagon' | 'sun' | 'triangle';
+
+/** Expressions a blobatar can wear (the names blobatar exports). */
+export type BlobatarExpression =
+  | 'idle' | 'happy' | 'sad' | 'mad' | 'surprised' | 'wink' | 'sleepy'
+  | 'smug' | 'unsure' | 'scared' | 'love' | 'shy' | 'sick' | 'thinking';
+
+/** Body tones of a blobatar. */
+export type BlobatarTone = 'pastel' | 'pale' | 'mid' | 'deep' | 'bright' | 'ink';
+
+/**
+ * How a user's avatar looks. Without it (older projects) the avatar is the
+ * initial on `avatarColor`. A blobatar is generated in the browser (no network)
+ * from `seed` (default: the user id), with the chosen traits pinned so that it
+ * doesn't change when the user is renamed. Its hue follows `avatarColor`.
+ */
+export interface UserAvatar {
+  style: 'initials' | 'blobatar';
+  /** Seed for everything not pinned below (eyes, proportions...). "Otra variante" changes it. */
+  seed?: string;
+  shape?: BlobatarShape;
+  expression?: BlobatarExpression;
+  tone?: BlobatarTone;
+}
+
 export interface SystemUser {
   id: string; // UUID
   username: string;
   name: string;
   avatarColor: string; // Hex or tailwind class
-  passwordHash: string; // crypto.subtle hashed with salt
+  avatar?: UserAvatar;
+  /**
+   * crypto.subtle hashed with salt. In cloud projects on a Cloudflare backend
+   * (API 3+) only administrators receive it: the backend checks the password.
+   */
+  passwordHash: string;
   salt: string; // crypto.subtle salt
   createdAt: number;
   isSuperAdmin?: boolean; // First user of a new project is marked as superadmin

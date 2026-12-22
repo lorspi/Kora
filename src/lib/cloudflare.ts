@@ -33,6 +33,15 @@ export const CLOUD_ACCESS_LOST_EVENT = 'kora:cloud-access-lost';
 const MIN_BACKEND_API = 1;
 /** First backend API version with POST /snapshot and changed paths in the `files` event. */
 const SNAPSHOT_API = 2;
+/**
+ * First backend API version with Kora user sessions (POST /session): the backend
+ * knows which user writes, enforces who may change each profile and keeps
+ * password hashes to itself.
+ */
+const SESSION_API = 3;
+
+/** Where this browser keeps its user session for each backend space. */
+const SESSION_STORAGE_PREFIX = 'kora-cf-session:';
 
 /** Public repository folder the deploy button copies into the team's account. */
 export const CLOUDFLARE_BACKEND_REPO = 'https://github.com/lorspi/Kora/tree/main/cloudflare-backend';
@@ -163,11 +172,13 @@ async function request(
   method: string,
   route: string,
   body?: unknown,
-  clientId?: string
+  clientId?: string,
+  session?: string | null
 ): Promise<any> {
   const headers: Record<string, string> = { Authorization: `Bearer ${link.token}` };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
   if (clientId) headers['X-Kora-Client'] = clientId;
+  if (session) headers['X-Kora-Session'] = session;
   let res: Response;
   try {
     res = await fetch(`${link.url}/api/${encodeURIComponent(link.spaceId)}${route}`, {
@@ -200,13 +211,20 @@ async function request(
  * Check that a backend is reachable with the given token. Returns the role the
  * token has. Throws a friendly (Spanish) error otherwise.
  */
-export async function testCloudflareConnection(link: CloudflareLink): Promise<{ role: CloudflareRole; api: number }> {
-  const info = await request(link, 'GET', '/info');
+export async function testCloudflareConnection(
+  link: CloudflareLink,
+  session?: string | null
+): Promise<{ role: CloudflareRole; api: number; user: string | null }> {
+  const info = await request(link, 'GET', '/info', undefined, undefined, session);
   if (!info?.ok) throw new Error('Esa dirección no responde como un backend de Kora.');
   if (typeof info.api !== 'number' || info.api < MIN_BACKEND_API) {
     throw new Error('Tu backend de Kora está desactualizado. Vuelve a desplegarlo desde el botón de Cloudflare.');
   }
-  return { role: info.role === 'admin' ? 'admin' : 'member', api: info.api };
+  return {
+    role: info.role === 'admin' ? 'admin' : 'member',
+    api: info.api,
+    user: typeof info.user === 'string' ? info.user : null,
+  };
 }
 
 /**
@@ -240,6 +258,9 @@ export class CloudflareAdapter {
   private link: CloudflareLink;
   private role: CloudflareRole = 'member';
   private api = 0;
+  /** Kora user the stored session belongs to, as the backend reported it (API 3+). */
+  private sessionUserId: string | null = null;
+  private session: string | null = null;
   private readyPromise: Promise<void> | null = null;
   /** Identifies this tab, so the backend doesn't echo our own file writes back. */
   private clientId = randomId();
@@ -258,14 +279,22 @@ export class CloudflareAdapter {
 
   constructor(link: CloudflareLink) {
     this.link = { ...link, url: normalizeWorkerUrl(link.url), spaceId: link.spaceId || 'default' };
+    try {
+      this.session = localStorage.getItem(this.sessionKey());
+    } catch {
+      this.session = null;
+    }
   }
 
   /** Validate the token once (and learn its role). Safe to call repeatedly. */
   ready(): Promise<void> {
     if (!this.readyPromise) {
-      this.readyPromise = testCloudflareConnection(this.link).then(({ role, api }) => {
+      this.readyPromise = testCloudflareConnection(this.link, this.session).then(({ role, api, user }) => {
         this.role = role;
         this.api = api;
+        this.sessionUserId = user;
+        // A session the backend no longer knows (expired, revoked) is useless.
+        if (this.session && !user && api >= SESSION_API) this.storeSession(null);
       });
       this.readyPromise.catch(() => {
         // Allow a retry on the next call.
@@ -296,9 +325,68 @@ export class CloudflareAdapter {
     return null;
   }
 
+  // ── Kora user sessions (backend API 3+) ────────────────────────────────────
+
+  private sessionKey(): string {
+    return `${SESSION_STORAGE_PREFIX}${this.link.url}|${this.link.spaceId}`;
+  }
+
+  private storeSession(session: string | null) {
+    this.session = session;
+    try {
+      if (session) localStorage.setItem(this.sessionKey(), session);
+      else localStorage.removeItem(this.sessionKey());
+    } catch {
+      /* private mode: the session lasts for this tab only */
+    }
+  }
+
+  /**
+   * Whether the backend verifies Kora users itself. Then the password check
+   * happens on the backend (password hashes are not sent to members) and it
+   * enforces who may change each profile.
+   */
+  async usesServerSessions(): Promise<boolean> {
+    await this.ready();
+    return this.api >= SESSION_API;
+  }
+
+  /** Kora user of this browser's valid session on the backend, if any. */
+  async currentSessionUser(): Promise<string | null> {
+    await this.ready();
+    return this.session ? this.sessionUserId : null;
+  }
+
+  /**
+   * Log a Kora user in on the backend. `passwordHash` is the same salted hash
+   * Kora stores (computed in the browser). Throws a friendly error on failure.
+   */
+  async startSession(username: string, passwordHash: string): Promise<string> {
+    const data = await this.call('POST', '/session', { username, hash: passwordHash });
+    if (typeof data?.session !== 'string' || typeof data?.userId !== 'string') {
+      throw new Error('El backend no devolvió una sesión válida.');
+    }
+    this.storeSession(data.session);
+    this.sessionUserId = data.userId;
+    return data.userId;
+  }
+
+  /** Log out on the backend (best effort) and forget the session. */
+  async endSession(): Promise<void> {
+    const session = this.session;
+    this.storeSession(null);
+    this.sessionUserId = null;
+    if (!session || this.api < SESSION_API) return;
+    try {
+      await request(this.link, 'DELETE', '/session', undefined, this.clientId, session);
+    } catch {
+      /* it expires on its own */
+    }
+  }
+
   private async call(method: string, route: string, body?: unknown) {
     try {
-      return await request(this.link, method, route, body, this.clientId);
+      return await request(this.link, method, route, body, this.clientId, this.session);
     } catch (err) {
       if (err instanceof BackendError && err.status === 401) this.reportAccessLost();
       throw err;

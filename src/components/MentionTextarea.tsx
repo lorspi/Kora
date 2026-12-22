@@ -14,6 +14,7 @@ import { FileText } from '@phosphor-icons/react';
 import type { DocMetadata, SystemUser } from '../types';
 import { docRefMarkdown } from '../lib/richText';
 import { splitLeadingEmoji } from '../lib/emoji';
+import { UserAvatar } from './UserAvatar';
 
 type Suggestion =
   | { kind: 'user'; key: string; user: SystemUser }
@@ -195,9 +196,7 @@ const MentionTextarea = forwardRef<HTMLTextAreaElement, Props>(function MentionT
             >
               {s.kind === 'user' ? (
                 <>
-                  <span className="w-5 h-5 rounded-full flex items-center justify-center text-[9px] font-bold text-white uppercase shrink-0" style={{ backgroundColor: s.user.avatarColor }}>
-                    {s.user.name.charAt(0)}
-                  </span>
+                  <UserAvatar user={s.user} className="w-5 h-5 text-[9px]" />
                   <span className="truncate font-semibold text-foreground">{s.user.name}</span>
                   <span className="truncate text-[10px] font-mono">@{s.user.username}</span>
                 </>

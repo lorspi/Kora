@@ -40,6 +40,7 @@ import { splitLeadingEmoji } from '../lib/emoji';
 import { ContextMenu, ContextMenuItem } from './ContextMenu';
 import { MenuButton, MenuButtonItem } from './MenuButton';
 import { Dropdown } from './Dropdown';
+import { UserAvatar, isBlobatar, stackMargin } from './UserAvatar';
 
 // ─── Dragging documents into folders ──────────────────────────────────────────
 
@@ -281,25 +282,28 @@ function useDocEditors(): Record<string, DocEditor[]> {
 
 /** Avatars of the people editing a document right now */
 function EditingNow({ editors }: { editors?: DocEditor[] }) {
+  const users = useProjectStore((s) => s.users);
   if (!editors || editors.length === 0) return null;
   const names = editors.map((e) => e.name).join(', ');
+  const shown = editors.slice(0, 3).map((e) => ({ ...e, user: users.find((u) => u.id === e.userId) }));
+  const lastIsBlob = isBlobatar(shown[shown.length - 1]?.user);
   return (
     <div
-      className="flex items-center -space-x-1.5 shrink-0"
+      className="flex items-center shrink-0"
       data-tooltip={`Editando ahora: ${names}`}
       aria-label={`Editando ahora: ${names}`}
     >
-      {editors.slice(0, 3).map((e) => (
-        <span
+      {shown.map((e, i) => (
+        <UserAvatar
           key={e.userId}
-          className="w-5 h-5 rounded-full ring-2 ring-card flex items-center justify-center text-[9px] font-bold text-white uppercase"
-          style={{ backgroundColor: e.color }}
-        >
-          {e.name.charAt(0)}
-        </span>
+          user={e.user}
+          name={e.name}
+          color={e.color}
+          className={`w-5 h-5 text-[9px] ring-2 ring-card ${stackMargin(i, isBlobatar(shown[i - 1]?.user), isBlobatar(e.user), '-ml-1.5')}`}
+        />
       ))}
       {editors.length > 3 && (
-        <span className="w-5 h-5 rounded-full ring-2 ring-card bg-secondary flex items-center justify-center text-[8px] font-bold text-muted-foreground">
+        <span className={`w-5 h-5 rounded-full ring-2 ring-card bg-secondary ${lastIsBlob ? 'ml-0.5' : '-ml-1.5'} flex items-center justify-center text-[8px] font-bold text-muted-foreground`}>
           +{editors.length - 3}
         </span>
       )}

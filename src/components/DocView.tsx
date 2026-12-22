@@ -57,6 +57,7 @@ import type { TipTapDocEditorHandle, EditorCollab } from './editor/TipTapDocEdit
 import { normalizeMarkdown } from '../lib/tiptapMarkdown';
 import { isCloudAdapter } from '../lib/records';
 import type { CollabSession, CollabPeer } from '../lib/collab';
+import { UserAvatar, isBlobatar, stackMargin } from './UserAvatar';
 
 type CollabModule = typeof import('../lib/collab');
 
@@ -121,6 +122,7 @@ export default function DocView() {
     loadDocComments,
     addDocCommentThread,
     updateDocCommentAnchors,
+    users,
   } = useProjectStore();
   const { toast, confirm } = useUI();
 
@@ -981,23 +983,27 @@ export default function DocView() {
           </button>
 
           {peers.length > 0 && (() => {
-            const people = peers.filter((p, i) => peers.findIndex((q) => q.userId === p.userId) === i);
+            const people = peers
+              .filter((p, i) => peers.findIndex((q) => q.userId === p.userId) === i)
+              .map((p) => ({ ...p, user: users.find((u) => u.id === p.userId) }));
+            const shownPeople = people.slice(0, 4);
+            const lastIsBlob = isBlobatar(shownPeople[shownPeople.length - 1]?.user);
             return (
               <div
-                className="flex items-center -space-x-1.5 px-1 select-none"
+                className="flex items-center px-1 select-none"
                 data-tooltip={`Editando ahora: ${people.map((p) => p.name).join(', ')}`}
               >
-                {people.slice(0, 4).map((p) => (
-                  <span
+                {shownPeople.map((p, i) => (
+                  <UserAvatar
                     key={p.userId}
-                    className="w-6 h-6 rounded-full ring-2 ring-card flex items-center justify-center text-[10px] font-bold text-white uppercase"
-                    style={{ backgroundColor: p.color }}
-                  >
-                    {p.name.charAt(0)}
-                  </span>
+                    user={p.user}
+                    name={p.name}
+                    color={p.color}
+                    className={`w-6 h-6 text-[10px] ring-2 ring-card ${stackMargin(i, isBlobatar(shownPeople[i - 1]?.user), isBlobatar(p.user), '-ml-1.5')}`}
+                  />
                 ))}
                 {people.length > 4 && (
-                  <span className="w-6 h-6 rounded-full ring-2 ring-card bg-secondary flex items-center justify-center text-[9px] font-bold text-muted-foreground">
+                  <span className={`w-6 h-6 rounded-full ring-2 ring-card bg-secondary flex items-center justify-center text-[9px] font-bold text-muted-foreground ${lastIsBlob ? 'ml-0.5' : '-ml-1.5'}`}>
                     +{people.length - 4}
                   </span>
                 )}

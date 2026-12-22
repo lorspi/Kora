@@ -39,6 +39,7 @@ import {
   Check,
   GearSix as Settings2
 } from '@phosphor-icons/react';
+import { UserAvatar } from './UserAvatar';
 
 type TaskDetailTab = 'details' | 'subtasks' | 'dependencies';
 
@@ -644,7 +645,7 @@ export default function TaskDrawer() {
                           return (
                             <label key={u.id} className="flex items-center gap-2 cursor-pointer select-none group/u py-0.5">
                               <input type="checkbox" disabled={isLockedByOther} checked={isAssigned} onChange={() => handleToggleAssignee(u.id)} className="app-checkbox w-3.5 h-3.5 mr-1" />
-                              <span className="w-4 h-4 rounded-full flex items-center justify-center text-[8px] font-bold text-white uppercase shrink-0" style={{ backgroundColor: u.avatarColor }}>{u.name.charAt(0)}</span>
+                              <UserAvatar user={u} className="w-4 h-4 text-[8px]" />
                               <span className="text-xs text-foreground group-hover/u:text-foreground truncate">{u.name}</span>
                             </label>
                           );
@@ -775,7 +776,7 @@ export default function TaskDrawer() {
                         className={`text-left text-[11px] leading-relaxed border-b border-border pb-2 group/log transition-colors`}
                       >
                         <div className="flex items-center gap-1.5 text-muted-foreground">
-                          <span className="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[7px] font-bold text-white uppercase shrink-0" style={{ backgroundColor: logUser?.avatarColor || '#64748b' }}>{log.username.charAt(0)}</span>
+                          <UserAvatar user={logUser} name={log.username} className="w-3.5 h-3.5 text-[7px]" />
                           <strong className="text-foreground font-bold text-[10px] truncate max-w-[120px]">{log.username}</strong>
                           {isUnread && (
                             <span className="w-2 h-2 rounded-full bg-bento-blue shrink-0 animate-pulse" data-tooltip="Nota sin leer" />
@@ -912,7 +913,7 @@ export default function TaskDrawer() {
                   return (
                     <div key={log.id} className="text-left text-[11px] leading-relaxed border-b border-border pb-2 group/activity">
                       <div className="flex items-center gap-1.5 text-muted-foreground">
-                        <span className="w-3.5 h-3.5 rounded-full flex items-center justify-center text-[7px] font-bold text-white uppercase shrink-0" style={{ backgroundColor: logUser?.avatarColor || '#64748b' }}>{log.username.charAt(0)}</span>
+                        <UserAvatar user={logUser} name={log.username} className="w-3.5 h-3.5 text-[7px]" />
                         <strong className="text-foreground font-bold text-[10px] truncate max-w-[120px]">{log.username}</strong>
                         <span className="text-[10px]">{log.action}</span>
                         <span className="text-[8px] font-mono text-muted-foreground ml-auto shrink-0">{new Date(log.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>

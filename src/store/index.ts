@@ -20,7 +20,8 @@ import {
   RegisteredProject,
   ProjectStorageType,
   DocCommentThread,
-  DocCommentAnchor
+  DocCommentAnchor,
+  UserAvatar
 } from '../types';
 import { FileSystemAdapter, FsMode, normalizePath, saveDirectoryHandle, loadDirectoryHandle, clearDirectoryHandle, saveDirectoryHandleWithKey, loadDirectoryHandleByKey, deleteDirectoryHandleByKey, dbClear } from '../lib/fs';
 import type { FirebaseAdapter, FirebaseConfig } from '../lib/firebase';
@@ -215,7 +216,10 @@ interface ProjectState {
   
   // Project Administration
   updateProjectMeta: (name: string, description: string) => Promise<void>;
-  updateUser: (userId: string, updates: { name?: string; isSuperAdmin?: boolean; avatarColor?: string }) => Promise<void>;
+  updateUser: (
+    userId: string,
+    updates: { name?: string; isSuperAdmin?: boolean; avatarColor?: string; avatar?: UserAvatar }
+  ) => Promise<void>;
   deleteUser: (userId: string) => Promise<void>;
   showProjectSettings: boolean;
   setShowProjectSettings: (show: boolean) => void;
@@ -303,6 +307,16 @@ function docLockPath(docId: string): string {
  * A file's text, or null if it doesn't exist. On Cloudflare that is one request
  * (a missing file answers 404) instead of an exists check plus a read.
  */
+/**
+ * The Cloudflare adapter when its backend checks Kora users itself (API 3+):
+ * login, registration and logout must then also go through the backend.
+ */
+async function serverSessions(adapter: StorageAdapter | null): Promise<CloudflareAdapter | null> {
+  if (!adapter || adapter.getMode() !== 'CLOUDFLARE') return null;
+  const cf = adapter as CloudflareAdapter;
+  return (await cf.usesServerSessions()) ? cf : null;
+}
+
 async function readTextIfExists(adapter: StorageAdapter, path: string): Promise<string | null> {
   if (adapter.getMode() === 'CLOUDFLARE') return (adapter as CloudflareAdapter).readTextFileIfExists(path);
   return (await adapter.fileExists(path)) ? adapter.readTextFile(path) : null;
@@ -901,7 +915,12 @@ export const useProjectStore = create<ProjectState>((set, get) => {
             const saved = sessions[currentProjectId];
             if (saved) {
               const matchedUser = users.find(u => u.username === saved.username);
-              if (matchedUser) activeUser = matchedUser;
+              // A backend that checks users needs a valid session for that same user.
+              const cf = await serverSessions(adapter);
+              const sessionUser = cf ? await cf.currentSessionUser() : undefined;
+              if (matchedUser && (sessionUser === undefined || sessionUser === matchedUser.id)) {
+                activeUser = matchedUser;
+              }
             }
           }
         } catch (e) {
@@ -1110,6 +1129,9 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       // Save first user as superadmin
       const usersToSave = [firstUser];
       await adapter.writeTextFile('/users/users.json', JSON.stringify(usersToSave, null, 2));
+      // Before anything else: from here on, the backend only lets the superadmin manage users.
+      const cf = await serverSessions(adapter);
+      if (cf) await cf.startSession(firstUser.username, firstUser.passwordHash);
       
       await adapter.writeTextFile('/docs/info.json', JSON.stringify([], null, 2));
       await adapter.writeTextFile('/activity/locks.json', JSON.stringify({}, null, 2));
@@ -1382,8 +1404,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         if (wanted.has('users')) {
           const users = (await readJson<SystemUser[]>('/users/users.json')) ?? get().users;
           const currentActiveUser = get().activeUser;
-          const activeUser =
-            currentActiveUser && !users.find((u) => u.id === currentActiveUser.id) ? null : currentActiveUser;
+          // Take the fresh copy: someone else (an admin) may have changed this profile.
+          const activeUser = currentActiveUser ? users.find((u) => u.id === currentActiveUser.id) ?? null : null;
           if (fresh('users')) {
             update.users = users;
             update.activeUser = activeUser;
@@ -1532,6 +1554,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
 
       const updatedUsers = [...users, newUser];
       await adapter.writeTextFile('/users/users.json', JSON.stringify(updatedUsers, null, 2));
+      const cf = await serverSessions(adapter);
+      if (cf) await cf.startSession(newUser.username, passwordHash);
 
       // Save session for this project so it shows 'Sesión activa'
       try {
@@ -1559,7 +1583,16 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       }
 
       const hashToVerify = await hashPassword(password, user.salt);
-      if (hashToVerify === user.passwordHash) {
+      // A backend that checks users keeps the password hashes: it verifies them.
+      const cf = await serverSessions(adapter);
+      if (cf) {
+        try {
+          await cf.startSession(normalizedUsername, hashToVerify);
+        } catch (err: any) {
+          throw new Error(err?.message || 'No se pudo iniciar sesión.');
+        }
+      }
+      if (cf || hashToVerify === user.passwordHash) {
         // Save last opened session in config
         try {
           const configRaw = await adapter.readTextFile('/config.json');
@@ -1578,7 +1611,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
 
     logoutUser: () => {
       // Clear per-project saved session
-      const { loadedProjectId } = get();
+      const { loadedProjectId, adapter } = get();
+      if (adapter?.getMode() === 'CLOUDFLARE') (adapter as CloudflareAdapter).endSession().catch(() => {});
       if (loadedProjectId) {
         const sessions = _loadSavedSessions();
         if (sessions[loadedProjectId]) {
@@ -3365,7 +3399,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           ...u,
           ...(updates.name !== undefined ? { name: updates.name } : {}),
           ...(updates.isSuperAdmin !== undefined ? { isSuperAdmin: updates.isSuperAdmin } : {}),
-          ...(updates.avatarColor !== undefined ? { avatarColor: updates.avatarColor } : {})
+          ...(updates.avatarColor !== undefined ? { avatarColor: updates.avatarColor } : {}),
+          ...(updates.avatar !== undefined ? { avatar: updates.avatar } : {})
         };
       });
       await adapter.writeTextFile('/users/users.json', JSON.stringify(updatedUsers, null, 2));

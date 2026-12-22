@@ -33,6 +33,7 @@ Un backend puede guardar varios proyectos independientes ("espacios"). En **Opci
 - El tiempo real va por **WebSocket** (con hibernación, así que no consume mientras nadie escribe).
 - Para ahorrar peticiones, Kora relee el proyecto con una sola petición (`/snapshot`) y cada aviso de cambio dice qué archivos cambiaron, así cada cliente relee solo lo afectado. Mientras la conexión en tiempo real está abierta no hay sondeos periódicos.
 - Autenticación: `Authorization: Bearer <token>` con la contraseña de administración o un token de invitación. El token del WebSocket viaja en el primer mensaje, no en la dirección.
+- Usuarios de Kora: al iniciar sesión, Kora envía el hash de la contraseña (calculado en el navegador) a `POST /session` y recibe una sesión que manda en `X-Kora-Session`. Con ella el backend sabe quién escribe la lista de usuarios (`/users/users.json`) y aplica estas reglas: cada usuario solo cambia su propio perfil; un superadministrador de Kora (o un acceso de administración del backend) puede cambiar el de cualquiera, borrar usuarios y dar o quitar el rol; cualquiera puede registrarse, pero no como superadministrador (salvo el primer usuario). Los hashes de las contraseñas solo se entregan a administradores. Las sesiones caducan tras 180 días sin uso y se anulan al revocar la invitación con que se crearon.
 
 Límites del plan gratuito de Cloudflare relevantes: 100 000 peticiones al día y 5 GB de almacenamiento; cada archivo (incluidas imágenes adjuntas) puede pesar hasta unos 5 MB.
 

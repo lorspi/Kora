@@ -33,6 +33,7 @@
     "@tiptap/starter-kit": "3.31.3",
     "@tiptap/y-tiptap": "^3.0.9",
     "@vitejs/plugin-react": "^5.0.4",
+    "blobatar": "2.7.0",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "firebase": "^12.19.0",

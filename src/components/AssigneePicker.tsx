@@ -14,6 +14,7 @@ import { Plus, Check, MagnifyingGlass } from '@phosphor-icons/react';
 import { useProjectStore } from '../store';
 import { useUI } from '../lib/ui';
 import type { Task } from '../types';
+import { UserAvatar, isBlobatar, stackMargin } from './UserAvatar';
 
 const POPOVER_WIDTH = 224;
 const POPOVER_MAX_HEIGHT = 280;
@@ -114,20 +115,18 @@ export default function AssigneePicker({ task, size = 'md', disabled = false, em
   return (
     // Stop clicks here from opening the task (row/card click handlers).
     <div className="inline-flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
-      <div className={`flex ${size === 'sm' ? '-space-x-1' : '-space-x-1.5'}`}>
-        {shown.map((userId) => {
-          const u = users.find((x) => x.id === userId);
-          return u ? (
-            <span
-              key={userId}
-              className={`${avatarClass} rounded-full border-card flex items-center justify-center font-bold text-white uppercase shrink-0`}
-              style={{ backgroundColor: u.avatarColor }}
+      <div className="flex items-center">
+        {shown
+          .map((userId) => users.find((x) => x.id === userId))
+          .filter((u): u is NonNullable<typeof u> => !!u)
+          .map((u, i, list) => (
+            <UserAvatar
+              key={u.id}
+              user={u}
+              className={`${avatarClass} border-card ${stackMargin(i, isBlobatar(list[i - 1]), isBlobatar(u), size === 'sm' ? '-ml-1' : '-ml-1.5')}`}
               data-tooltip={u.name}
-            >
-              {u.name.charAt(0)}
-            </span>
-          ) : null;
-        })}
+            />
+          ))}
       </div>
       {shown.length === 0 && emptyLabel && (
         <span className="text-[10px] text-muted-foreground italic">{emptyLabel}</span>
@@ -194,12 +193,7 @@ export default function AssigneePicker({ task, size = 'md', disabled = false, em
                   }`}>
                     {checked && <Check className="w-2.5 h-2.5" weight="bold" />}
                   </span>
-                  <span
-                    className="w-5 h-5 rounded-full flex items-center justify-center text-[8px] font-bold text-white uppercase shrink-0"
-                    style={{ backgroundColor: u.avatarColor }}
-                  >
-                    {u.name.charAt(0)}
-                  </span>
+                  <UserAvatar user={u} className="w-5 h-5 text-[8px]" />
                   <span className="text-xs text-foreground truncate">{u.name}</span>
                 </button>
               );
