@@ -87,7 +87,7 @@ Para sumar a tu equipo, en el inicio del proyecto (**Acceso al proyecto en la nu
 
 ## Rutas
 
-Cada vista tiene su dirección, que se puede compartir, guardar en favoritos o recorrer con los botones Atrás y Adelante del navegador: `#/listas/{id}`, `#/documentos`, `#/documentos/{id}`, `#/medios`, `#/papelera`… y `?tarea=TSK-001` para abrir una tarea en el panel lateral (o el atajo `#/tareas/TSK-001`).
+Cada vista tiene su dirección, que se puede compartir, guardar en favoritos o recorrer con los botones Atrás y Adelante del navegador: `#/listas/{id}`, `#/equipo`, `#/documentos`, `#/documentos/{id}`, `#/medios`, `#/papelera`… y `?tarea=TSK-001` para abrir una tarea en el panel lateral (o el atajo `#/tareas/TSK-001`).
 
 ## Stack Tecnológico
 

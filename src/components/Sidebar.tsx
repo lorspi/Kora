@@ -34,7 +34,8 @@ import {
   Cloud,
   ArrowRight,
   House as Home,
-  List as MenuIcon
+  List as MenuIcon,
+  UsersThree
 } from '@phosphor-icons/react';
 import ThemeToggle from './ThemeToggle';
 import { ContextMenu, ContextMenuItem } from './ContextMenu';
@@ -60,6 +61,8 @@ export default function Sidebar() {
     showDocs,
     docsFolder,
     setShowDocs,
+    showTeam,
+    setShowTeam,
     selectedListId,
     selectedDocId,
     setSelectedList,
@@ -356,13 +359,24 @@ export default function Sidebar() {
             <button
               onClick={() => setSelectedList(null)}
               className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 transition-colors ${
-                !selectedListId && !selectedDocId && !showTrash && !showMediaExplorer && !showAbout && !showDocs
+                !selectedListId && !selectedDocId && !showTrash && !showMediaExplorer && !showAbout && !showDocs && !showTeam
                   ? 'bg-bento-purple-light text-bento-purple border-l-2 border-bento-purple font-bold'
                   : 'hover:bg-accent text-muted-foreground hover:text-foreground'
               }`}
             >
               <LayoutDashboard className="w-3.5 h-3.5 shrink-0" />
               <span className="text-xs font-semibold">Inicio</span>
+            </button>
+            <button
+              onClick={() => setShowTeam(true)}
+              className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 transition-colors cursor-pointer ${
+                showTeam
+                  ? 'bg-bento-green-light text-bento-green border-l-2 border-bento-green font-bold'
+                  : 'hover:bg-accent text-muted-foreground hover:text-foreground'
+              }`}
+            >
+              <UsersThree className="w-3.5 h-3.5 shrink-0" />
+              <span className="text-xs font-semibold">Carga del equipo</span>
             </button>
           </div>
         </div>

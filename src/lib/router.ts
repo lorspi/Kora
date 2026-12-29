@@ -12,6 +12,7 @@
  *
  *   #/                              Project home
  *   #/listas/{listId}               A task list
+ *   #/equipo                        Team workload
  *   #/documentos                    Documents (root)
  *   #/documentos/carpeta/{folder}   Documents of a folder
  *   #/documentos/{docId}            An open document
@@ -27,6 +28,7 @@ import { useProjectStore } from '../store';
 type View =
   | { v: 'home' }
   | { v: 'list'; listId: string }
+  | { v: 'team' }
   | { v: 'docs'; folder: string | null }
   | { v: 'doc'; docId: string }
   | { v: 'media' }
@@ -72,6 +74,9 @@ export function parseHash(hash: string): Route | null {
     case 'listas':
       if (parts[1]) view = { v: 'list', listId: parts[1] };
       break;
+    case 'equipo':
+      view = { v: 'team' };
+      break;
     case 'documentos':
       if (parts[1] === 'carpeta' && parts[2]) view = { v: 'docs', folder: parts.slice(2).join('/') };
       else if (parts[1]) view = { v: 'doc', docId: parts[1] };
@@ -100,6 +105,7 @@ function viewPath(s: State): string {
   if (s.showAbout) return '/acerca';
   if (s.showTrash) return '/papelera';
   if (s.showMediaExplorer) return '/medios';
+  if (s.showTeam) return '/equipo';
   if (s.showDocs) return s.docsFolder ? `/documentos/carpeta/${s.docsFolder.split('/').map(enc).join('/')}` : '/documentos';
   if (s.selectedDocId) return `/documentos/${enc(s.selectedDocId)}`;
   if (s.selectedListId) return `/listas/${enc(s.selectedListId)}`;
@@ -143,6 +149,7 @@ function applyRoute(route: Route) {
     switch (view.v) {
       case 'home': s.setSelectedList(null); break;
       case 'list': s.setSelectedList(view.listId); break;
+      case 'team': s.setShowTeam(true); break;
       case 'docs': s.setShowDocs(true, view.folder); break;
       case 'doc': s.setSelectedDoc(view.docId); break;
       case 'media': s.setShowMediaExplorer(true); break;
@@ -162,6 +169,7 @@ function routePath(route: Route): string {
   const v = route.view;
   switch (v.v) {
     case 'list': return `/listas/${enc(v.listId)}`;
+    case 'team': return '/equipo';
     case 'docs': return v.folder ? `/documentos/carpeta/${v.folder.split('/').map(enc).join('/')}` : '/documentos';
     case 'doc': return `/documentos/${enc(v.docId)}`;
     case 'media': return '/medios';

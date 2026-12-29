@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.10.0] — 2026-12-29
+
+### Added
+
+- **Carga del equipo**
+  Nueva vista (en la barra lateral, bajo "Inicio", y en `#/equipo`) que muestra de un vistazo quién tiene qué. Cada persona aparece con su avatar y, encima, una torre de cajas: cada caja es una tarea. Las hechas son sólidas y forman la base; las pendientes van encima, vacías, y se van rellenando a medida que se completan sus subtareas.
+  - **Navegar:** al hacer clic en una caja se abre la tarea en la columna derecha, sin salir de la gráfica. Al hacer clic en una persona se ve debajo su lista de tareas con nombre, de cinco en cinco, con la "Siguiente" destacada: primero lo que vence pronto o ya venció, luego lo que está en curso y después por prioridad; lo que espera a otra tarea va al final. Desde esa lista se puede marcar una tarea como hecha, y su caja cae en la torre con una pequeña animación (que respeta la opción de reducir movimiento del sistema).
+  - **Tareas compartidas:** aparecen en la torre de cada responsable, con una franja del color de las otras personas. Al pasar el mouse, la tarea se ilumina en todas las torres y una línea las une. "Comparte con" resalta lo que dos personas tienen en común. En los totales del equipo, cada tarea compartida cuenta una sola vez.
+  - **Cifras:** avance, hechas, pendientes y compartidas del equipo, y el porcentaje de cada persona. Se pueden ocultar.
+  - **Filtros:** periodo de las tareas hechas (hoy, 7, 30 o 90 días, o desde el inicio), hechas o pendientes, persona, lista, prioridad y compartidas o individuales.
+  - **Ajustar gráfica:** ver solo las 3 o las 10 siguientes tareas de cada persona, color de las cajas por estado, prioridad o lista, tamaño según el esfuerzo, orden de las personas y tareas sin asignar. Se recuerda en cada navegador.
+
+  Funciona en carpetas locales, Firebase y Cloudflare sin actualizar nada: no guarda datos nuevos. La fecha en que se completó una tarea se toma de su último cambio de estado en la actividad.
+
 ## [1.9.0] — 2026-12-22
 
 ### Added

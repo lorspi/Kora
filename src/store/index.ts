@@ -229,6 +229,9 @@ interface ProjectState {
   showDocs: boolean;
   docsFolder: string | null;
   setShowDocs: (show: boolean, folder?: string | null) => void;
+  /** Team workload view (who has what, done and pending) */
+  showTeam: boolean;
+  setShowTeam: (show: boolean) => void;
   
   // Mobile sidebar
   sidebarOpen: boolean;
@@ -943,6 +946,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           selectedTaskId: null,
           selectedDocId: null,
           showDocs: false,
+          showTeam: false,
           docsFolder: null,
           docFolders: [],
           isLoading: false
@@ -1091,6 +1095,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         selectedTaskId: null,
         selectedDocId: null,
         showDocs: false,
+        showTeam: false,
         docsFolder: null,
         docFolders: [],
         showTrash: false,
@@ -1186,6 +1191,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           selectedTaskId: null,
           selectedDocId: null,
           showDocs: false,
+          showTeam: false,
           docsFolder: null,
           docFolders: [],
           showTrash: false,
@@ -1275,6 +1281,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         selectedTaskId: null,
         selectedDocId: null,
         showDocs: false,
+        showTeam: false,
         docsFolder: null,
         docFolders: sample.docFolders,
         showMediaExplorer: false
@@ -1658,6 +1665,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         selectedTaskId: null,
         selectedDocId: null,
         showDocs: false,
+        showTeam: false,
         docsFolder: null,
         docFolders: [],
         showMediaExplorer: false,
@@ -1856,6 +1864,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         selectedTaskId: null,
         selectedDocId: null,
         showDocs: false,
+        showTeam: false,
         docsFolder: null,
         docFolders: [],
         showMediaExplorer: false,
@@ -3135,12 +3144,12 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           pendingNavigationAction: () => {
             const currentState = get();
             if (currentState.selectedDocId) get().unlockDoc(currentState.selectedDocId);
-            set({ showTrash: show, selectedListId: null, selectedTaskId: null, selectedDocId: null, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, sidebarOpen: false });
+            set({ showTrash: show, selectedListId: null, selectedTaskId: null, selectedDocId: null, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, showTeam: false, sidebarOpen: false });
           }
         });
         return;
       }
-      set({ showTrash: show, selectedListId: null, selectedTaskId: null, selectedDocId: null, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, sidebarOpen: false });
+      set({ showTrash: show, selectedListId: null, selectedTaskId: null, selectedDocId: null, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, showTeam: false, sidebarOpen: false });
     },
 
     deleteMediaFile: async (path: string, name: string, mediaType: 'image' | 'video') => {
@@ -3292,12 +3301,12 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           pendingNavigationAction: () => {
             const currentState = get();
             if (currentState.selectedDocId) get().unlockDoc(currentState.selectedDocId);
-            set({ showMediaExplorer: show, selectedListId: null, selectedTaskId: null, selectedDocId: null, showTrash: false, showProjectSettings: false, showAbout: false, showDocs: false, sidebarOpen: false });
+            set({ showMediaExplorer: show, selectedListId: null, selectedTaskId: null, selectedDocId: null, showTrash: false, showProjectSettings: false, showAbout: false, showDocs: false, showTeam: false, sidebarOpen: false });
           }
         });
         return;
       }
-      set({ showMediaExplorer: show, selectedListId: null, selectedTaskId: null, selectedDocId: null, showTrash: false, showProjectSettings: false, showAbout: false, showDocs: false, sidebarOpen: false });
+      set({ showMediaExplorer: show, selectedListId: null, selectedTaskId: null, selectedDocId: null, showTrash: false, showProjectSettings: false, showAbout: false, showDocs: false, showTeam: false, sidebarOpen: false });
     },
     setSelectedList: (listId) => {
       const state = get();
@@ -3306,12 +3315,12 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           pendingNavigationAction: () => {
             const currentState = get();
             if (currentState.selectedDocId) get().unlockDoc(currentState.selectedDocId);
-            set({ selectedListId: listId, selectedTaskId: null, selectedDocId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, sidebarOpen: false });
+            set({ selectedListId: listId, selectedTaskId: null, selectedDocId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, showTeam: false, sidebarOpen: false });
           }
         });
         return;
       }
-      set({ selectedListId: listId, selectedTaskId: null, selectedDocId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, sidebarOpen: false });
+      set({ selectedListId: listId, selectedTaskId: null, selectedDocId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, showTeam: false, sidebarOpen: false });
     },
     setSelectedTask: (taskId) => {
       const prevTaskId = get().selectedTaskId;
@@ -3349,7 +3358,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         set({
           pendingNavigationAction: () => {
             if (prevDocId && prevDocId !== docId) get().unlockDoc(prevDocId);
-            set({ selectedDocId: docId, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, ...docsFolderOf(docId), sidebarOpen: false });
+            set({ selectedDocId: docId, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, showTeam: false, ...docsFolderOf(docId), sidebarOpen: false });
           }
         });
         return;
@@ -3358,7 +3367,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       if (prevDocId && prevDocId !== docId) {
         get().unlockDoc(prevDocId);
       }
-      set({ selectedDocId: docId, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, ...docsFolderOf(docId), sidebarOpen: false });
+      set({ selectedDocId: docId, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showAbout: false, showDocs: false, showTeam: false, ...docsFolderOf(docId), sidebarOpen: false });
     },
     setSearchQuery: (query) => set({ searchQuery: query }),
     setSearchOpen: (isOpen) => set({ isSearchOpen: isOpen }),
@@ -3372,12 +3381,12 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           pendingNavigationAction: () => {
             const currentState = get();
             if (currentState.selectedDocId) get().unlockDoc(currentState.selectedDocId);
-            set({ showProjectSettings: show, selectedListId: show ? null : get().selectedListId, selectedDocId: null, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showAbout: false, showDocs: false, sidebarOpen: false });
+            set({ showProjectSettings: show, selectedListId: show ? null : get().selectedListId, selectedDocId: null, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showAbout: false, showDocs: false, showTeam: false, sidebarOpen: false });
           }
         });
         return;
       }
-      set({ showProjectSettings: show, selectedListId: show ? null : get().selectedListId, selectedDocId: null, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showAbout: false, showDocs: false, sidebarOpen: false });
+      set({ showProjectSettings: show, selectedListId: show ? null : get().selectedListId, selectedDocId: null, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showAbout: false, showDocs: false, showTeam: false, sidebarOpen: false });
     },
 
     // Project Administration
@@ -3429,21 +3438,50 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           pendingNavigationAction: () => {
             const currentState = get();
             if (currentState.selectedDocId) get().unlockDoc(currentState.selectedDocId);
-            set({ showAbout: show, selectedListId: show ? null : get().selectedListId, selectedDocId: null, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showDocs: false, sidebarOpen: false });
+            set({ showAbout: show, selectedListId: show ? null : get().selectedListId, selectedDocId: null, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showDocs: false, showTeam: false, sidebarOpen: false });
           }
         });
         return;
       }
-      set({ showAbout: show, selectedListId: show ? null : get().selectedListId, selectedDocId: null, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showDocs: false, sidebarOpen: false });
+      set({ showAbout: show, selectedListId: show ? null : get().selectedListId, selectedDocId: null, selectedTaskId: null, showTrash: false, showMediaExplorer: false, showProjectSettings: false, showDocs: false, showTeam: false, sidebarOpen: false });
     },
 
     // Documents view
     showDocs: false,
+    showTeam: false,
     docsFolder: null,
+    setShowTeam: (show) => {
+      const state = get();
+      const next = {
+        showTeam: show,
+        selectedListId: null,
+        selectedDocId: null,
+        selectedTaskId: null,
+        showDocs: false,
+        showTrash: false,
+        showMediaExplorer: false,
+        showProjectSettings: false,
+        showAbout: false,
+        sidebarOpen: false,
+      };
+      if (show && state.docHasUnsavedChanges && state.selectedDocId) {
+        set({
+          pendingNavigationAction: () => {
+            const currentState = get();
+            if (currentState.selectedDocId) get().unlockDoc(currentState.selectedDocId);
+            set(next);
+          }
+        });
+        return;
+      }
+      set(next);
+    },
+
     setShowDocs: (show, folder) => {
       const state = get();
       const next = {
         showDocs: show,
+        showTeam: false,
         ...(folder !== undefined ? { docsFolder: folder } : {}),
         selectedListId: null,
         selectedDocId: null,

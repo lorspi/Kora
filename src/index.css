@@ -110,6 +110,9 @@
   --bento-blue-light: 210 80% 95%;
   --bento-yellow: 45 95% 55%;
   --bento-yellow-light: 45 95% 92%;
+
+  /* Done tasks in the team workload: holds a white check in both themes */
+  --load-done: 141 70% 36%;
 }
 
 /* ===== Dark Theme ===== */
@@ -142,6 +145,8 @@
   --bento-blue-light: 210 60% 15%;
   --bento-yellow: 45 95% 55%;
   --bento-yellow-light: 45 60% 15%;
+
+  --load-done: 142 64% 40%;
 }
 
 /* ===== Base Layer ===== */
@@ -569,4 +574,21 @@ body {
 .kora-comment.kora-comment-active {
   background-color: hsl(var(--bento-yellow) / 0.45);
   border-bottom-color: hsl(var(--bento-orange));
+}
+
+/* ===== Team workload: a task just completed drops into its tower ===== */
+@keyframes load-box-pop {
+  0% { transform: translateY(-28px) scale(0.6); opacity: 0; }
+  45% { transform: translateY(0) scale(1.35); opacity: 1; }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+.load-box-pop {
+  z-index: 1;
+  animation: load-box-pop 0.7s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .load-box-pop {
+    animation: none;
+  }
 }

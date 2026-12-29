@@ -14,6 +14,7 @@ const DocView = lazy(() => import('./components/DocView'));
 import DocumentsBrowser from './components/DocumentsBrowser';
 import MediaExplorer from './components/MediaExplorer';
 import TrashView from './components/TrashView';
+import TeamLoad from './components/TeamLoad';
 import ProjectInfoCards from './components/ProjectInfoCards';
 import AboutKora from './components/AboutKora';
 import AccessibilitySection from './components/AccessibilitySection';
@@ -79,6 +80,7 @@ export default function App() {
     showAbout,
     showTrash,
     showDocs,
+    showTeam,
     backgroundReload,
     initialize,
     isLoading,
@@ -281,6 +283,8 @@ export default function App() {
               <TrashView />
             ) : showMediaExplorer ? (
               <MediaExplorer />
+            ) : showTeam ? (
+              <TeamLoad />
             ) : showDocs ? (
               <DocumentsBrowser />
             ) : selectedDocId ? (
