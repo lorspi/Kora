@@ -33,3 +33,6 @@ nul
 # Cloudflare backend (local dev state and secrets)
 cloudflare-backend/.wrangler/
 cloudflare-backend/.dev.vars
+
+# Piezas para compartir cada actualización (capturas, videos, textos)
+.actualizaciones/
