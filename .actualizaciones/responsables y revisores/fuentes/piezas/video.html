@@ -1,0 +1,64 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Video · Responsables y revisores</title><link rel="stylesheet" href="kora.css">
+<style>
+/* La voz entra en 0,3 s. Los tiempos siguen sus palabras (assets/voz.palabras.json + 0,3): si cambia el audio, hay que ajustarlos. */
+.sc { position: absolute; inset: 0; visibility: hidden; } .in { position: absolute; inset: 250px 84px 330px; }
+.sc h1 { font-size: 124px } .abs { position: absolute; }
+.dos { display: flex; align-items: center; justify-content: space-between; padding: 54px 52px; } .dos p { margin: 0; font-size: 46px } .dos img { height: 150px; margin-left: 26px }
+</style><body>
+<section class="pieza alta" id="v" data-video="video/responsables-y-revisores.mp4" data-dur="28" data-audio="../assets/voz.mp3" data-audio-at="0.3">
+
+  <div class="sc" data-t="0,3.55"><div class="in"><h1>¿Falta que alguien <em>la revise?</em></h1></div>
+    <div class="abs" id="espera" style="left:390px;top:800px;--s:300px" data-html="caja(C(0))"></div>
+    <p class="abs" id="puntos" style="left:0;right:0;top:1130px;text-align:center;font-size:56px;font-weight:700;color:var(--tinta)"></p>
+    <img class="abs" src="../assets/diego.svg" height="230" style="left:425px;top:1290px"></div>
+
+  <div class="sc" data-t="3.55,8.6"><div class="in"><div style="display:flex;align-items:center;gap:34px"><img src="../assets/icon.svg" id="ico" style="width:150px"><p data-in="3.9" style="font-size:56px;font-weight:600">Lo nuevo de Kora</p></div>
+    <h1 data-in="4.3" style="margin-top:44px">Cada tarea, <em>dos grupos</em></h1>
+    <div class="abs" style="left:0;right:0;top:590px;display:grid;gap:40px">
+      <div class="tarjeta dos" data-in="5.95"><p><b>Responsables</b><br>La hacen</p><span><img src="../assets/diego.svg"><img src="../assets/valeria.svg"></span></div>
+      <div class="tarjeta dos" data-in="7.4"><p><b>Revisores</b><br>La revisan</p><img src="../assets/laura.svg"></div></div></div></div>
+
+  <div class="sc" data-t="8.6,19.1"><div class="in" id="titulos">
+      <h1 class="abs" data-de="8.65,12.1" style="top:0">En revisión, <em>pasa sola</em></h1><h1 class="abs" data-de="12.1,16.05" style="top:0">¿Algo por corregir? <em>Vuelve</em></h1><h1 class="abs" data-de="16.05,30" style="top:0">Terminada: cuenta para <em>quien la hizo</em></h1></div>
+    <div class="abs" style="left:0;right:0;top:700px;text-align:center"><span class="chip" id="chip" style="font-size:54px"></span></div>
+    <svg class="abs" style="left:0;top:780px" width="1080" height="300" fill="none" stroke="#3a404c" stroke-width="7" stroke-linecap="round" stroke-dasharray="2 22"><path d="M139,290 C139,20 721,20 721,290"/></svg>
+    <div class="abs persona" style="left:84px;top:1090px;font-size:48px"><div data-html="torre(110,[0,P(),P(),H(),H(),H()],3)"></div><img src="../assets/diego.svg" height="190" id="diego">Diego</div>
+    <div class="abs persona" style="left:666px;top:1090px;font-size:48px"><div data-html="torre(110,[0,P(),0,H(),H(),H()],3)"></div><img src="../assets/laura.svg" height="190" id="laura">Laura</div>
+    <div class="abs" id="viaja" style="left:84px;top:1090px;--s:110px" data-html="caja(C(.9))"></div></div>
+
+  <div class="sc" data-t="19.1,21.65"><div class="in"><h1 data-in="19.1">Siempre se sabe <em>a quién le toca</em></h1></div>
+    <div class="ventana abs" data-in="19.3" style="left:54px;right:54px;top:700px;height:536px;background:#282c34"><img src="../../capturas/09-detalles.png" style="width:900px;position:absolute;left:34px;top:42px"><div id="marca" class="abs" style="left:798px;top:281px;width:150px;height:44px;border-radius:18px;box-shadow:0 0 0 6px var(--amarillo)"></div></div></div>
+
+  <div class="sc" data-t="21.65,40"><div class="in"><img src="../assets/logo-dark.svg" data-in="21.7" style="width:430px;margin-left:-34px"><h1 data-in="21.85" style="margin-top:20px">Es gratis y funciona en <em>tu navegador</em></h1>
+    <div class="ventana abs" data-in="22.9" style="left:0;top:620px;width:1080px"><img src="../../capturas/02-panel.png"></div></div>
+    <div class="abs" style="left:0;right:0;bottom:0;height:640px;background:linear-gradient(transparent,var(--fondo) 42%)"></div>
+    <div class="abs" data-in="24.4" style="left:84px;bottom:400px;background:var(--amarillo);color:var(--fondo);font-weight:800;font-size:64px;padding:32px 54px;border-radius:32px">kora.lorspi.com →</div>
+    <p class="abs" data-in="24.8" style="left:84px;bottom:320px;font-size:28px">Voz generada con inteligencia artificial</p></div>
+</section>
+<script src="kora.js"></script><script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const k = (t, a, d) => Math.min(1, Math.max(0, (t - a) / d)), sale = (x) => 1 - (1 - x) ** 3, suave = (x) => (x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
+const rebote = (x) => (x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2);
+const b0 = $('#espera').firstChild, v = $('#viaja'), bv = v.firstChild, svg = bv.querySelector('svg');
+const salto = (e, t, a) => { e.style.transform = `translateY(${-46 * Math.sin(Math.PI * k(t, a, .45))}px)`; };
+window.at = (t) => {
+  $$('.sc').forEach((s) => { const [a, b] = s.dataset.t.split(',').map(Number); s.style.visibility = t >= a && t < b ? 'visible' : 'hidden'; });
+  $$('[data-in]').forEach((e) => { const x = sale(k(t, +e.dataset.in, .55)); e.style.opacity = x; e.style.transform = `translateY(${(1 - x) * 50}px)`; });
+  // 1 · Se llena… y se queda esperando
+  b0.style.setProperty('--c', 'var(--curso)'); b0.style.setProperty('--p', Math.floor(k(t, .1, 1) * 4) / 4);
+  $('#espera').style.transform = `scale(${1 + .1 * Math.sin(Math.PI * k(t, 1.05, .35))})`; $('#espera').style.opacity = 1 - .55 * k(t, 1.7, .5);
+  $('#puntos').textContent = t < 1.5 ? 'Mi parte está hecha' : 'Esperando' + '.'.repeat(1 + (Math.floor((t - 1.5) / .4) % 3));
+  $('#ico').style.transform = `scale(${rebote(k(t, 3.6, .5))}) rotate(${(1 - sale(k(t, 3.6, .9))) * -90}deg)`;
+  // 3 · Va, vuelve y termina
+  $$('[data-de]').forEach((e) => { const [a, b] = e.dataset.de.split(',').map(Number), x = sale(k(t, a, .45)); e.style.opacity = t >= a && t < b ? x : 0; e.style.transform = `translateY(${(1 - x) * 50}px)`; });
+  const ida = suave(k(t, 10.1, .95)), vuelta = suave(k(t, 14.45, .95)), u = ida - vuelta, enRev = t >= 9.4 && t < 13.85, fin = t >= 16.45;
+  v.style.transform = `translate(${582 * u}px,${-4 * 205 * u * (1 - u)}px) scale(${1 + .55 * Math.sin(Math.PI * u) + .35 * Math.sin(Math.PI * k(t, 16.45, .4)) + .2 * Math.sin(Math.PI * k(t, enRev ? 9.4 : 13.85, .35))})`;
+  bv.classList.toggle('rev', enRev); bv.classList.toggle('ok', fin); svg.innerHTML = enRev ? OJO : CHULO;
+  bv.style.setProperty('--c', `var(--${enRev ? 'revision' : 'curso'})`); bv.style.setProperty('--p', enRev ? 1 : .9);
+  $('#chip').textContent = fin ? 'Listo' : enRev ? 'En revisión' : 'En progreso'; $('#chip').style.setProperty('--c', `var(--${fin ? 'hecha' : enRev ? 'revision' : 'curso'})`);
+  const d = 1 - k(t, 10.3, .5) + k(t, 14.7, .5); $('#diego').style.opacity = .4 + .6 * d; $('#laura').style.opacity = .4 + .6 * (1 - d);
+  salto($('#laura'), t, 10.95); salto($('#diego'), t, t > 17 ? 17.2 : 15.3);
+  $('#marca').style.opacity = k(t, 20.4, .2); $('#marca').style.transform = `scale(${1 + .3 * (1 - sale(k(t, 20.4, .4)))})`;
+};
+const t0 = performance.now(); (function loop() { if (document.body.classList.contains('render')) return; window.at(((performance.now() - t0) / 1000) % 28); requestAnimationFrame(loop); })();
+</script></body></html>

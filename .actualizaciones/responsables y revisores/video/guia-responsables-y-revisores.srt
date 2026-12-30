@@ -1,0 +1,127 @@
+1
+00:00:00,500 --> 00:00:03,620
+Hay tareas que una persona hace, y otra revisa.
+
+2
+00:00:03,620 --> 00:00:06,300
+Y en ese paso, muchas se quedan quietas:
+
+3
+00:00:06,300 --> 00:00:10,780
+quien la hizo cree que ya terminó, y quien la revisa no sabe que le toca.
+
+4
+00:00:10,780 --> 00:00:14,780
+Por eso, en Kora, una tarea ahora puede tener responsables,
+
+5
+00:00:14,780 --> 00:00:17,920
+que la hacen, y revisores, que la revisan.
+
+6
+00:00:18,432 --> 00:00:22,072
+Abre una tarea. En Detalles, junto al equipo responsable,
+
+7
+00:00:22,072 --> 00:00:23,932
+está la lista de revisores.
+
+8
+00:00:23,932 --> 00:00:26,491
+Marca a una o a varias personas.
+
+9
+00:00:26,491 --> 00:00:30,332
+En este ejemplo, Diego hace la tarea, y Laura la revisa.
+
+10
+00:00:30,332 --> 00:00:33,772
+La etiqueta «Le toca ahora» te dice quién la tiene.
+
+11
+00:00:33,772 --> 00:00:35,711
+Por el momento, Diego.
+
+12
+00:00:36,181 --> 00:00:40,361
+Cuando Diego termina su parte, cambia el estado a En revisión.
+
+13
+00:00:40,361 --> 00:00:42,881
+Y listo, la tarea pasa a Laura.
+
+14
+00:00:42,881 --> 00:00:44,821
+Nadie tuvo que reasignarla.
+
+15
+00:00:44,821 --> 00:00:47,661
+En la lista, los revisores aparecen junto a un ojo,
+
+16
+00:00:47,661 --> 00:00:51,020
+y el grupo al que no le toca se ve atenuado.
+
+17
+00:00:51,527 --> 00:00:52,987
+¿Hay algo por corregir?
+
+18
+00:00:52,987 --> 00:00:57,327
+Laura la devuelve a En progreso, y la tarea vuelve a Diego.
+
+19
+00:00:57,327 --> 00:01:02,007
+¿Todo está bien? La pasa a Listo, y cuenta como hecha para Diego,
+
+20
+00:01:02,007 --> 00:01:06,807
+que hizo el trabajo. Si hay varios revisores, basta con que uno la mueva.
+
+21
+00:01:07,238 --> 00:01:11,418
+En la carga del equipo, lo que está por revisar tiene su propio color:
+
+22
+00:01:11,418 --> 00:01:15,218
+naranja, con un ojo. Aparece en la torre de quien revisa,
+
+23
+00:01:15,218 --> 00:01:17,038
+no en la de quien ya entregó.
+
+24
+00:01:17,038 --> 00:01:20,478
+Así, cada persona ve lo que de verdad le toca.
+
+25
+00:01:20,938 --> 00:01:24,238
+El estado «Revisión», que Kora crea en cada lista,
+
+26
+00:01:24,238 --> 00:01:27,058
+ya funciona así. ¿Usas otros nombres?
+
+27
+00:01:27,058 --> 00:01:32,098
+Abre la lista, entra a Config, y marca como Revisión el estado que quieras.
+
+28
+00:01:32,098 --> 00:01:34,417
+Guarda los cambios, y listo.
+
+29
+00:01:34,821 --> 00:01:37,001
+¿Una tarea no necesita revisión?
+
+30
+00:01:37,001 --> 00:01:40,261
+No elijas revisores, y todo sigue igual que antes.
+
+31
+00:01:40,261 --> 00:01:42,981
+Kora es gratis, y de código abierto.
+
+32
+00:01:42,981 --> 00:01:47,161
+Ábrela en tu navegador, ¡y prueba con tu próxima tarea!

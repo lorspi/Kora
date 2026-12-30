@@ -1,0 +1,116 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Guía · Carga del equipo</title><link rel="stylesheet" href="kora.css">
+<style>
+/* Guía horizontal con voz. Todo sale de guia/guion.json (voz.mjs → palabras.py → pasos.mjs): los tiempos se piden por palabra con q(capítulo, palabra, vez). */
+#g { width: 1920px; height: 1080px; }
+#app { position: absolute; left: 160px; top: 34px; width: 1600px; height: 900px; border-radius: 22px; overflow: hidden; border: 2px solid var(--borde); box-sizing: content-box; margin: -2px; background: var(--fondo); }
+#cam { position: absolute; inset: 0; transform-origin: 0 0; } #cam > img { position: absolute; inset: 0; width: 1600px; height: 900px; }
+#aro { position: absolute; border-radius: 10px; } #cur { position: absolute; left: 0; top: 0; width: 34px; transform-origin: 0 0; filter: drop-shadow(0 3px 5px #000a); } #onda { position: absolute; width: 60px; height: 60px; margin: -30px; border-radius: 50%; border: 5px solid var(--amarillo); }
+#tira { position: absolute; left: 160px; right: 160px; top: 950px; height: 112px; display: flex; align-items: center; gap: 44px; }
+#cap { flex: none; width: 330px; font-size: 27px; font-weight: 700; line-height: 1.2; display: flex; gap: 18px; align-items: center; color: var(--tinta); } #cap b { flex: none; width: 50px; height: 50px; border-radius: 13px; background: var(--amarillo); color: var(--fondo); display: grid; place-items: center; font-weight: 800; }
+#sub { font-size: 38px; line-height: 1.25; font-weight: 600; color: var(--tinta); text-wrap: balance; }
+#av { position: absolute; left: 0; bottom: 0; height: 7px; background: var(--amarillo); }
+.gr { position: absolute; left: 0; top: 0; width: 1920px; height: 940px; background: var(--fondo); overflow: hidden; } .gr h1 { font-size: 112px; }
+.tarj { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 34px; text-align: center; padding: 40px 30px; } .tarj p { margin: 0; font-size: 38px; }
+</style><body>
+<section class="pieza" id="g" data-video="video/guia-carga-del-equipo.mp4">
+  <div id="app"><div id="cam"><div id="aro"></div><div id="onda"></div><svg id="cur" viewBox="0 0 24 28"><path d="M2 2v20l5.4-5 3.6 8.4 4-1.7-3.6-8.2H19z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div>
+
+  <div class="gr" id="g1"><div id="monton"></div><h1 style="position:absolute;left:160px;top:330px;width:800px">¿Todo en <em>la cabeza?</em></h1></div>
+  <div class="gr" id="g2"><div style="position:absolute;left:160px;right:160px;top:130px;display:flex;align-items:center;gap:44px"><img src="../assets/icon.svg" height="150"><div><h1>Carga del <em>equipo</em></h1></div></div>
+    <div style="position:absolute;left:160px;right:160px;top:400px;height:430px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;--s:150px">
+      <div class="tarjeta tarj t2"><div data-html="caja(H())"></div><p><b>Qué está hecho</b></p></div><div class="tarjeta tarj t2"><div data-html="caja(P())"></div><p><b>Qué falta</b></p></div>
+      <div class="tarjeta tarj t2"><div style="display:flex;gap:18px;height:150px;align-items:center"><img src="../assets/laura.svg" height="112"><img src="../assets/ana.svg" height="112"><img src="../assets/diego.svg" height="112"></div><p><b>Quién lo tiene</b></p></div></div></div>
+  <div class="gr" id="g3"><h1 style="position:absolute;left:160px;top:100px">Cada caja es <em>una tarea</em></h1>
+    <div style="position:absolute;left:160px;right:160px;top:320px;height:530px;display:grid;grid-template-columns:repeat(3,1fr);gap:40px;--s:230px">
+      <div class="tarjeta tarj t3"><div data-html="caja(P())"></div><p><b>Por empezar</b><br>Vacía y gris</p></div><div class="tarjeta tarj t3"><div id="azul" data-html="caja(C(0))"></div><p><b>En curso</b><br>Se llena con sus subtareas</p></div><div class="tarjeta tarj t3"><div data-html="caja(H())"></div><p><b>Hecha</b><br>Verde y sólida</p></div></div></div>
+  <div class="gr" id="g4"><h1 style="position:absolute;left:160px;top:90px">Sin ranking. <em id="rep">Con la carga repartida.</em></h1>
+    <div style="position:absolute;left:220px;right:220px;bottom:50px;display:flex;justify-content:space-between;align-items:flex-end" id="cuatro">
+      <div class="persona"><div data-html="torre(58,[C(.5),P(),P(),0,H(),H('diego'),H(),H(),H(),H('ana'),H(),H()],4)"></div><img src="../assets/laura.svg" height="150">Laura</div><div class="persona"><div data-html="torre(58,[C(.3),C(.6),P(),P(),H(),H('laura'),H(),H(),H(),H(),H(),H('valeria')],4)"></div><img src="../assets/ana.svg" height="150">Ana</div>
+      <div class="persona"><div data-html="torre(58,[C(.7),P(),P(),0,H(),H(),H(),H('laura'),H(),H(),H(),H()],4)"></div><img src="../assets/diego.svg" height="150">Diego</div><div class="persona"><div data-html="torre(58,[C(.4),P(),P(),0,H(),H(),H('ana'),H(),H(),H(),H(),H()],4)"></div><img src="../assets/valeria.svg" height="150">Valeria</div></div></div>
+  <div class="gr" id="g5"><div style="position:absolute;left:160px;top:150px;width:800px"><img src="../assets/logo-dark.svg" style="width:380px;margin-left:-30px"><h1 style="font-size:98px;margin-top:24px">Gratis y de <em>código abierto</em></h1>
+      <div id="url" style="display:inline-block;margin-top:54px;background:var(--amarillo);color:var(--fondo);font-weight:800;font-size:56px;padding:26px 46px;border-radius:28px">kora.lorspi.com →</div><p style="font-size:26px;margin-top:40px">Voz generada con inteligencia artificial</p></div>
+    <div class="ventana" style="position:absolute;left:1010px;top:170px;width:1100px"><img src="../../capturas/01-vista-general.png"></div></div>
+
+  <div id="tira"><div id="cap"><b></b><span></span></div><div id="sub"></div></div><div id="av"></div>
+</section>
+<script src="kora.js"></script><script src="../guia/pasos/pasos.js"></script><script src="../guia/voz/palabras.js"></script><script src="../guia/guion.js"></script><script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], lim = (x) => Math.min(1, Math.max(0, x));
+const k = (t, a, d) => lim((t - a) / d), suave = (x) => (x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2), sale = (x) => 1 - (1 - x) ** 3;
+const limpia = (w) => w.toLowerCase().normalize('NFD').replace(/[^a-z0-9ñ]/g, '');
+// Capítulos en el tiempo, con las palabras del guion (la transcripción solo aporta el instante)
+let T = .5; const INI = {}, PAL = {};
+for (const c of GUION) {
+  const v = VOZ[c.id], ws = c.texto.split(' ');
+  if (ws.length !== v.palabras.length) throw new Error(`Capítulo ${c.id}: ${ws.length} palabras en el guion y ${v.palabras.length} en la voz`);
+  INI[c.id] = T; PAL[c.id] = ws.map((w, i) => ({ w, s: T + v.palabras[i][1], e: T + v.palabras[i][2] })); T += v.dur + .9;
+}
+const DUR = Math.ceil((T + 1.6) * 10) / 10; $('#g').dataset.dur = DUR;
+window.AUDIO = GUION.map((c) => [`../guia/voz/${c.id}.mp3`, Math.round(INI[c.id] * 1000)]);
+const q = (c, w, n = 1) => { const x = PAL[c].filter((p) => limpia(p.w) === limpia(w))[n - 1]; if (!x) throw new Error(`Sin «${w}» en el capítulo ${c}`); return x.s; };
+// Subtítulos: por frases
+const SUBS = [];
+for (const c of GUION) { let f = []; const ws = PAL[c.id]; ws.forEach((p, i) => { f.push(p); const l = f.map((x) => x.w).join(' '), fin = /[.?!:]$/.test(p.w), coma = /,$/.test(p.w), quedan = ws.slice(i + 1).map((x) => x.w).join(' ').length;
+  if (i === ws.length - 1 || (fin && l.length > 22) || (coma && l.length > 46 && quedan > 18) || l.length > 92) { SUBS.push({ a: f[0].s, b: p.e, x: l.replace(/\bCora\b/g, 'Kora') }); f = []; } }); }
+SUBS.forEach((s, i) => { const sig = SUBS[i + 1]; s.b = sig ? Math.min(sig.a, s.b + .8) : s.b + 1.5; });
+const hms = (t) => new Date(t * 1000).toISOString().slice(11, 23).replace('.', ',');
+window.SRT = SUBS.map((s, i) => `${i + 1}\n${hms(s.a)} --> ${hms(s.b)}\n${s.x}\n`).join('\n');
+window.CAPITULOS = GUION.map((c, i) => `${i ? hms(INI[c.id] - .3).slice(3, 8) : '00:00'} ${c.titulo}`).join('\n');
+
+// ── Pantallas: [instante, paso] ──
+const R = PASOS, G = R.general, centro = ([x, y, w, h]) => [x + w / 2, y + h / 2];
+const cae = q(5, 'cae'), PANT = [[0, 'inicio'], [q(2, 'Inicio') + .35, 'general'], [q(4, 'mouse') + .1, 'compartida'], [q(4, 'En') - .1, 'general'], [q(5, 'caja') + .3, 'abierta'], [q(5, 'Haz', 2) - .25, 'general'], [q(5, 'persona') + .35, 'diego'], [q(5, 'La') - .25, 'laura'],
+  ...Array.from({ length: 15 }, (_, i) => [cae - .1 + i * .05, 'cae' + String(i).padStart(2, '0')]), [cae + 1.6, 'hecha'],
+  [q(6, 'gráfica') + .1, 'ajustes'], [q(6, 'elige') + .1, 'ajustes-abierto'], [q(6, 'siguientes') + .35, 'tres'], [INI[7] - .3, 'hecha'], [q(7, 'lista') + .05, 'filtro'], [q(7, 'prioridad') - .15, 'hecha'], [q(7, 'prioridad') + .75, 'filtrada'], [q(7, 'cajas') - .2, 'ajustes'], [q(7, 'color') + .2, 'color'], [q(7, 'tamaño') + .2, 'tamano'], [q(7, 'esfuerzo') + .6, 'final']];
+const IMG = {}; for (const [, n] of PANT) if (!IMG[n]) { const i = new Image(); i.src = `../guia/pasos/${n}.jpg`; $('#cam').prepend(i); IMG[n] = i; }
+// ── Cámara: [instante, zoom, centro x, centro y] ──
+const TODO = [1, 800, 450], TORRES = [1.62, 830, 440], DOS = [2.05, 655, 440];
+const CAM = [[0, ...TODO], [INI[2], ...TODO], [q(2, 'barra') - .3, 1.9, 300, 200], [q(2, 'Arriba') - .3, 1.35, 928, 300], [INI[3] - .3, ...TORRES], [q(3, 'avatar') - .5, 2.4, 560, 440], [q(3, 'Las') - .3, 2.4, 560, 440], [q(3, 'Así'), ...TORRES],
+  [INI[4] - .2, 2.4, 560, 440], [q(4, 'Pasa') - .3, ...DOS], [q(4, 'En') - .1, 1.5, 1100, 300], [INI[5] - .3, 1.62, 640, 400], [q(5, 'tarea'), ...TODO], [q(5, 'abajo') - .3, 1.3, 850, 640], [q(5, 'La') - .2, 1.75, 700, 700], [q(5, 'mismo.') + .1, 1.8, 720, 420], [q(5, 'avance') - .5, 1.5, 700, 330],
+  [q(6, 'Abre') - .3, 1.55, 1180, 290], [q(6, 'siguientes') + .5, ...TORRES], [INI[7] - .2, 1.6, 860, 280], [q(7, 'prioridad') + .8, 1.25, 860, 340], [q(7, 'color') - .3, 1.35, 1100, 380], [q(7, 'esfuerzo') + .6, 1.5, 850, 480], [q(7, 'navegador'), 1.4, 850, 480]];
+// ── Resaltados: [desde, hasta, rectángulo] ──
+const torreL = [391, 352, 171, 97], ARO = [[q(2, 'Inicio') - .9, q(2, 'Inicio') + .6, G.menu], [q(2, 'avance'), q(2, 'las', 2) , G.avance], [q(2, 'las', 2), q(2, 'las', 3), G.hechas], [q(2, 'las', 3), q(2, 'las', 4), G.pendientes], [q(2, 'compartidas'), q(2, 'Al'), G.compartidas], [q(2, 'últimos') - .3, INI[3] - .4, G.hechas],
+  [q(3, 'avatar'), q(3, 'encima'), G.laura], [q(3, 'encima'), q(3, 'Cada', 2) - .2, torreL], [q(3, 'Las'), q(3, 'Así'), [391, 387, 171, 62]], [q(4, 'franja') - .2, q(4, 'Pasa') - .3, G.caja], [q(4, 'totales'), INI[5] - .4, G.compartidas],
+  [q(5, 'abre') + .2, q(5, 'gráfica') + .5, [930, 4, 666, 892]], [q(5, 'verás'), q(5, 'La') - .3, [356, 606, 1144, 290]], [q(5, 'Siguiente'), q(5, 'Cuando') - .1, R.laura.fila], [q(5, 'avance'), INI[6] - .5, G.avance],
+  [q(6, 'solo') - .1, q(6, 'siguientes') + .35, R['ajustes-abierto'].opcion], [q(6, 'resumido'), INI[7] - .4, [391, 353, 171, 30]], [q(7, 'persona') - .1, q(7, 'lista') - .1, R.tres.persona], [q(7, 'lista') - .1, q(7, 'prioridad') - .15, [749, 145, 208, 148]], [q(7, 'prioridad') - .1, q(7, 'prioridad') + .7, R.tres.prioridad], [q(7, 'color'), q(7, 'tamaño') - .1, R.color.campo], [q(7, 'tamaño'), q(7, 'esfuerzo') + .5, R.tamano.campo]];
+// ── Cursor: [llega, x, y, ¿clic?]; se esconde fuera de los tramos ──
+const CUR = [[q(2, 'La') + .1, 700, 500], [q(2, 'Inicio') - .1, ...centro(G.menu), 1, .4], [q(4, 'Pasa') - .4, 640, 560], [q(4, 'mouse'), 411, 374], [INI[5] - .2, 620, 560], [q(5, 'caja') + .1, 463, 372, 1], [q(5, 'Haz', 2) - .1, 700, 560], [q(5, 'persona') + .2, ...centro(G.diego), 1], [q(5, 'Cuando'), 640, 800], [q(5, 'ahí') + .1, 394, 723, 1],
+  [q(6, 'Abre') - .3, 1150, 420], [q(6, 'gráfica') - .1, ...centro(G.ajustar), 1], [q(6, 'elige') - .05, ...centro(R.ajustes.campo), 1], [q(6, 'siguientes') + .15, ...centro(R['ajustes-abierto'].opcion), 1]];
+const VER = [[q(2, 'La') + .1, q(2, 'Arriba') - .4], [q(4, 'Pasa') - .4, q(4, 'En') - .1], [INI[5] - .1, q(5, 'caja') + .8], [q(5, 'Haz', 2) - .1, q(5, 'verás')], [q(5, 'Cuando'), q(5, 'mismo') + .5], [q(6, 'Abre') - .3, q(6, 'siguientes') + .6]];
+const GRAF = [['#g1', -1, q(1, 'Por') - .2], ['#g2', q(1, 'Por') - .2, INI[2] - .4], ['#g3', q(3, 'Cada', 2) - .2, q(3, 'Las') - .3], ['#g4', INI[8] - .4, q(8, 'Cora') - .3], ['#g5', q(8, 'Cora') - .3, 1e9]];
+const NOTAS = ['Responder correos', 'Pagar el hosting', 'Llamar a Diego', 'Revisar el diseño', 'Preparar la demo', 'Cotizar empaques', 'Reunión de enero', 'Fotos del producto', 'Textos legales', 'Probar el pago', 'Encuesta', 'Enviar facturas', 'Corregir el error', 'Plan de redes'];
+$('#monton').innerHTML = NOTAS.map((x, i) => `<div class="fila nota" style="position:absolute;white-space:nowrap;width:480px;left:${[960, 1360, 1120, 1480][i % 4]}px;top:${800 - i * 56}px"><span class="o"></span>${x}</div>`).join('');
+
+let SIG = []; const pon = (e, p, v) => { e.style[p] = v; SIG.push(v); };
+const ultimo = (L, t) => { let i = -1; while (i + 1 < L.length && L[i + 1][0] <= t) i++; return i; };
+window.at = (t) => {
+  SIG = [];
+  const i = Math.max(0, ultimo(PANT, t)), act = PANT[i][1], ant = i ? PANT[i - 1][1] : act, f = /^cae/.test(act) ? 1 : k(t, PANT[i][0], .22);
+  for (const n in IMG) { pon(IMG[n], 'opacity', n === act ? f.toFixed(2) : n === ant ? 1 : 0); IMG[n].style.zIndex = n === act ? 2 : 1; }
+  // cámara: cada movimiento dura 0,9 s, desde donde esté la anterior
+  let c = CAM[0].slice(1); for (const [a, ...z] of CAM) { if (t < a) break; const x = suave(k(t, a, .9)); c = c.map((v, j) => v + (z[j] - v) * x); }
+  const [z, cx, cy] = c, tx = Math.min(0, Math.max(1600 - 1600 * z, 800 - cx * z)), ty = Math.min(0, Math.max(900 - 900 * z, 450 - cy * z));
+  pon($('#cam'), 'transform', `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${z.toFixed(4)})`);
+  const r = ARO.find(([a, b]) => t >= a && t < b), aro = $('#aro'), o = r ? Math.min(k(t, r[0], .2), k(r[1], t, .15)) : 0; pon(aro, 'opacity', o.toFixed(2)); aro.style.zIndex = 3;
+  if (r) { const [x, y, w, h] = r[2], m = 5; Object.assign(aro.style, { left: x - m + 'px', top: y - m + 'px', width: w + 2 * m + 'px', height: h + 2 * m + 'px', boxShadow: `0 0 0 ${3.5 / z}px #febe00, 0 0 0 3000px rgb(8 9 12 / .5)` }); SIG.push(r[2].join()); }
+  const j = ultimo(CUR.map(([a, ...x]) => [a - .7, ...x]), t), cur = $('#cur'), ve = VER.some(([a, b]) => t >= a && t < b); pon(cur, 'opacity', ve ? 1 : 0); cur.style.zIndex = 5;
+  const onda = $('#onda'); let op = 0; onda.style.zIndex = 4;
+  if (ve && j >= 0) { const [a, x, y] = CUR[j], p = CUR[j - 1] ?? CUR[j], u = suave(k(t, a - .7, .7)), X = p[1] + (x - p[1]) * u, Y = p[2] + (y - p[2]) * u; pon(cur, 'transform', `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) scale(${(1.25 / z).toFixed(3)})`);
+    const cl = [...CUR].reverse().find((e) => e[3] && t >= e[0] && t < e[0] + .5); if (cl) { const v = k(t, cl[0], .5); op = 1 - v; onda.style.left = cl[1] + 'px'; onda.style.top = cl[2] + 'px'; pon(onda, 'transform', `scale(${((.3 + v) / z).toFixed(3)})`); } }
+  pon(onda, 'opacity', op.toFixed(2));
+  // escenas gráficas
+  for (const [s, a, b] of GRAF) pon($(s), 'opacity', t < a || t > b + .3 ? 0 : Math.min(k(t, a, .3), 1 - k(t, b, .3)).toFixed(2));
+  const entra = (e, a) => { const x = sale(k(t, a, .5)); pon(e, 'opacity', x.toFixed(2)); pon(e, 'transform', `translateY(${((1 - x) * 40).toFixed(1)}px)`); };
+  if (t < INI[2]) $$('.nota').forEach((e, i) => { const x = sale(k(t, .8 + i * .42, .4)); pon(e, 'opacity', x.toFixed(2)); pon(e, 'transform', `translateY(${((1 - x) * -300).toFixed(1)}px) rotate(${((i * 37) % 11) - 5}deg)`); });
+  $$('.t2').forEach((e, i) => entra(e, [q(1, 'hecho') - .5, q(1, 'falta', 2) - .2, q(1, 'quién') - .1][i]));
+  $$('.t3').forEach((e, i) => entra(e, [q(3, 'Si') - .1, q(3, 'Si', 2) - .1, q(3, 'Y', 4) - .1][i]));
+  const az = Math.floor(k(t, q(3, 'llena'), 1.8) * 5) / 5; $('#azul').firstChild.style.setProperty('--p', az); SIG.push(az);
+  entra($('#rep'), q(8, 'sino')); entra($('#url'), q(8, 'Ábrela'));
+  // tira
+  const ci = GUION.findLastIndex((g) => t >= INI[g.id] - .4), cap = GUION[Math.max(0, ci)]; $('#cap b').textContent = cap.id; $('#cap span').textContent = cap.titulo;
+  const s = SUBS.find((x) => t >= x.a - .05 && t < x.b); $('#sub').textContent = s?.x ?? ''; SIG.push(cap.id, s?.x ?? '');
+  pon($('#av'), 'width', Math.round((t / DUR) * 480) * 4 + 'px');
+  return SIG.join('|');
+};
+const zoom = new URLSearchParams(location.search).get('zoom'); if (zoom) document.body.style.zoom = zoom;
+const t0 = performance.now(); (function loop() { if (document.body.classList.contains('render')) return; window.at(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })();
+</script></body></html>

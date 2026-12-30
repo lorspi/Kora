@@ -1,0 +1,155 @@
+1
+00:00:00,500 --> 00:00:04,940
+Cuando tienes muchos pendientes, a veces lo más difícil no es hacerlos:
+
+2
+00:00:04,940 --> 00:00:07,000
+es tenerlos todos en la cabeza.
+
+3
+00:00:07,000 --> 00:00:10,220
+Y una lista larga solo te muestra cuánto falta.
+
+4
+00:00:10,220 --> 00:00:14,160
+Por eso creamos la carga del equipo, una vista de Kora que te muestra,
+
+5
+00:00:14,160 --> 00:00:18,720
+de un vistazo, qué está hecho, qué falta, y quién lo tiene.
+
+6
+00:00:19,267 --> 00:00:22,368
+La encuentras en la barra lateral, debajo de Inicio.
+
+7
+00:00:22,368 --> 00:00:24,367
+Arriba están las cifras del equipo:
+
+8
+00:00:24,367 --> 00:00:28,807
+el avance, las tareas hechas, las pendientes, y las compartidas.
+
+9
+00:00:28,807 --> 00:00:33,087
+Al abrirla, cuenta las tareas hechas en los últimos treinta días.
+
+10
+00:00:33,620 --> 00:00:37,060
+Ahora, la gráfica. Cada persona tiene su avatar y,
+
+11
+00:00:37,060 --> 00:00:39,280
+encima, una torre de cajas.
+
+12
+00:00:39,280 --> 00:00:41,020
+Cada caja es una tarea.
+
+13
+00:00:41,020 --> 00:00:43,640
+Si está vacía y gris, está por empezar.
+
+14
+00:00:43,640 --> 00:00:48,240
+Si es azul, está en curso, y se llena a medida que completas sus subtareas.
+
+15
+00:00:48,240 --> 00:00:51,221
+Y si es verde y sólida, ¡ya está hecha!
+
+16
+00:00:51,221 --> 00:00:54,060
+Las hechas quedan abajo, como la base de tu torre.
+
+17
+00:00:54,060 --> 00:00:57,041
+Así, lo que ya lograste sigue a la vista.
+
+18
+00:00:57,535 --> 00:00:59,934
+Algunas cajas tienen una franja de color.
+
+19
+00:00:59,934 --> 00:01:03,754
+Son tareas compartidas, y el color es el de la otra persona.
+
+20
+00:01:03,754 --> 00:01:07,695
+Pasa el mouse por una, y una línea te muestra quién más la tiene.
+
+21
+00:01:07,695 --> 00:01:10,975
+En los totales del equipo, cuenta una sola vez.
+
+22
+00:01:11,575 --> 00:01:14,435
+Haz clic en una caja, y la tarea se abre al lado,
+
+23
+00:01:14,435 --> 00:01:16,075
+sin salir de la gráfica.
+
+24
+00:01:16,075 --> 00:01:19,255
+Haz clic en una persona, y abajo verás su lista.
+
+25
+00:01:19,255 --> 00:01:21,355
+La primera dice: Siguiente.
+
+26
+00:01:21,355 --> 00:01:24,755
+Es la que Kora te sugiere, según la fecha, lo que ya empezaste,
+
+27
+00:01:24,755 --> 00:01:28,495
+y la prioridad. Cuando la termines, márcala ahí mismo.
+
+28
+00:01:28,495 --> 00:01:31,675
+La caja cae en su lugar, y el avance sube.
+
+29
+00:01:32,067 --> 00:01:38,367
+¿Te abruma verlo todo? Abre Ajustar gráfica, y elige ver solo las tres siguientes de cada persona.
+
+30
+00:01:38,367 --> 00:01:42,567
+Lo demás no se pierde: queda resumido encima de cada torre.
+
+31
+00:01:42,946 --> 00:01:46,866
+También puedes filtrar por persona, por lista o por prioridad.
+
+32
+00:01:46,866 --> 00:01:49,706
+Y cambiar las cajas: que el color muestre la lista,
+
+33
+00:01:49,706 --> 00:01:52,086
+y el tamaño, el esfuerzo.
+
+34
+00:01:52,086 --> 00:01:55,026
+Kora recuerda estos ajustes en tu navegador.
+
+35
+00:01:55,627 --> 00:01:58,427
+Un último detalle: aquí no hay ranking.
+
+36
+00:01:58,427 --> 00:02:01,907
+La idea no es comparar personas, sino repartir mejor la carga,
+
+37
+00:02:01,907 --> 00:02:04,407
+y celebrar lo que ya está hecho.
+
+38
+00:02:04,407 --> 00:02:07,167
+Kora es gratis, y de código abierto.
+
+39
+00:02:07,167 --> 00:02:11,127
+Ábrela en tu navegador, ¡y empieza por una caja!

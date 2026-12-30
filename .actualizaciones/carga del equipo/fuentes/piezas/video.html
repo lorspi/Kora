@@ -1,0 +1,76 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Video · Carga del equipo</title><link rel="stylesheet" href="kora.css">
+<style>
+/* La voz entra en 0,3 s. Los tiempos siguen sus palabras (assets/voz.palabras.json + 0,3): si cambia el audio, hay que ajustarlos. */
+.sc { position: absolute; inset: 0; visibility: hidden; } .in { position: absolute; inset: 250px 84px 330px; }
+.sc h1 { font-size: 124px } .abs { position: absolute; }
+.nota { position: absolute; width: 520px; }
+</style><body>
+<section class="pieza alta" id="v" data-video="video/carga-del-equipo.mp4" data-dur="31" data-audio="../assets/voz.mp3" data-audio-at="0.3">
+
+  <div class="sc" data-t="0,3.6"><div id="monton"></div><div class="in"><h1>¿No sabes por dónde <em>empezar?</em></h1></div></div>
+
+  <div class="sc" data-t="3.6,7.05"><div class="in" style="display:flex;flex-direction:column;justify-content:center">
+    <img src="../assets/icon.svg" id="ico" style="width:260px"><h1 data-in="4.3" style="font-size:150px;margin-top:50px">Carga del <em>equipo</em></h1><p data-in="5.8" style="font-size:56px;margin-top:36px;font-weight:600">Lo nuevo de Kora</p></div></div>
+
+  <div class="sc" data-t="7.05,13.05"><div class="in"><h1 data-in="7.1">Cada caja es <em>una tarea</em></h1>
+    <div id="gran" class="abs" style="left:256px;top:480px;--s:400px" data-html="caja(C(0))"></div>
+    <div class="fila abs" data-in="7.7" style="left:106px;width:700px;top:940px;justify-content:center">Aprobar los empaques</div>
+    <p id="est" class="abs" style="left:0;right:0;top:1110px;text-align:center;font-size:60px;font-weight:700;color:var(--tinta)"></p></div></div>
+
+  <div class="sc" data-t="13.05,15.75"><div class="in"><h1 data-in="13.1">Tu torre crece <em>poco a poco</em></h1>
+    <div class="abs" style="left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:26px"><div id="torre"></div><img src="../assets/laura.svg" height="170"><div style="width:700px"><div class="barra" style="height:22px"><b id="bar"></b></div><p id="pct" style="text-align:center;margin-top:18px;font-size:56px;font-weight:800;color:var(--tinta)"></p></div></div></div></div>
+
+  <div class="sc" data-t="15.75,20.15"><div class="in"><h1 data-in="15.8">Lo compartido <em>se une</em></h1></div>
+    <svg class="abs" style="left:0;top:700px" width="1080" height="330" fill="none" stroke="#f4f3f1" stroke-width="8" stroke-linecap="round"><path id="arco" pathLength="1" stroke-dasharray="1 2" d="M144,310 C144,20 664,20 664,310"/></svg>
+    <div class="abs persona" style="left:84px;top:1020px;font-size:48px"><div class="par" data-html="torre(120,[C(.6,'diego'),P(),P(),H(),H(),H()],3)"></div><img src="../assets/laura.svg" height="190">Laura</div>
+    <div class="abs persona" style="left:604px;top:1020px;font-size:48px"><div class="par" data-html="torre(120,[C(.6,'laura'),P(),H(),H(),H(),H()],3)"></div><img src="../assets/diego.svg" height="190">Diego</div></div>
+
+  <div class="sc" data-t="20.15,24.7"><div class="in"><h1 id="h6a" data-in="20.2">¿Te abruma <em>verlo todo?</em></h1><h1 id="h6b" class="abs" style="top:0">Solo las <em>3 siguientes</em></h1></div>
+    <div id="muchas" class="abs" style="left:117px;top:780px"></div>
+    <div class="abs" style="left:84px;right:84px;top:780px;display:grid;gap:34px" id="tres">
+      <div class="fila" style="font-size:46px;padding:44px 38px"><span class="o"></span><span><small id="sig" style="font-size:34px">→ Siguiente</small>Probar el pago con tarjeta</span></div>
+      <div class="fila" style="font-size:46px;padding:44px 38px"><span class="o"></span>Aprobar los empaques</div>
+      <div class="fila" style="font-size:46px;padding:44px 38px"><span class="o"></span>Responder a las reseñas</div></div></div>
+
+  <div class="sc" data-t="24.7,40"><div class="in"><img src="../assets/logo-dark.svg" data-in="24.75" style="width:430px;margin-left:-34px"><h1 data-in="24.9" style="margin-top:20px">Es gratis y funciona en <em>tu navegador</em></h1>
+    <div class="ventana abs" data-in="26" style="left:0;top:620px;width:1080px"><img src="../../capturas/01-vista-general.png"></div></div>
+    <div class="abs" style="left:0;right:0;bottom:0;height:640px;background:linear-gradient(transparent,var(--fondo) 42%)"></div>
+    <div class="abs" data-in="27.5" style="left:84px;bottom:400px;background:var(--amarillo);color:var(--fondo);font-weight:800;font-size:64px;padding:32px 54px;border-radius:32px">kora.lorspi.com →</div>
+    <p class="abs" data-in="28" style="left:84px;bottom:320px;font-size:28px">Voz generada con inteligencia artificial</p></div>
+</section>
+<script src="kora.js"></script><script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const k = (t, a, d) => Math.min(1, Math.max(0, (t - a) / d)), sale = (x) => 1 - (1 - x) ** 3;
+const rebote = (x) => (x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2);
+// 1 · Pendientes que se amontonan
+const TITULOS = ['Responder correos', 'Pagar el hosting', 'Llamar a Diego', 'Revisar el diseño', 'Preparar la demo', 'Cotizar empaques', 'Actualizar la web', 'Reunión de enero', 'Fotos del producto', 'Textos legales', 'Probar el pago', 'Encuesta', 'Subir el video', 'Corregir el error', 'Enviar facturas', 'Plan de redes'];
+$('#monton').innerHTML = TITULOS.map((x, i) => `<div class="fila nota" style="left:${[-60, 300, 640, 130, 480][i % 5]}px;top:${1690 - Math.floor(i * 62)}px"><span class="o"></span>${x}</div>`).join('');
+// 4 · La torre
+const N = 24; $('#torre').innerHTML = torre(104, Array.from({ length: N }, () => P()));
+const cel = [...$('#torre').firstChild.children], orden = cel.map((_, i) => (3 - Math.floor(i / 6)) * 6 + (i % 6));
+// 6 · Muchas pendientes
+$('#muchas').innerHTML = torre(120, Array.from({ length: 36 }, (_, i) => (i % 5 === 1 ? C(.4) : P())));
+const muchas = [...$('#muchas').firstChild.children];
+window.at = (t) => {
+  $$('.sc').forEach((s) => { const [a, b] = s.dataset.t.split(',').map(Number); s.style.visibility = t >= a && t < b ? 'visible' : 'hidden'; });
+  $$('[data-in]').forEach((e) => { const x = sale(k(t, +e.dataset.in, .55)); e.style.opacity = x; e.style.transform = `translateY(${(1 - x) * 50}px)`; });
+  $$('.nota').forEach((e, i) => { const x = rebote(k(t, .15 + i * .17, .45)); e.style.opacity = Math.min(1, x * 2); e.style.transform = `translateY(${(1 - x) * -500}px) rotate(${((i * 37) % 13) - 6}deg)`; });
+  $('#ico').style.transform = `scale(${rebote(k(t, 3.65, .5))}) rotate(${(1 - sale(k(t, 3.65, .9))) * -90}deg)`;
+  const g = $('#gran'), b = g.firstChild, hecha = t >= 11.95;
+  g.style.transform = `scale(${rebote(k(t, 7.3, .5)) * (1 + .16 * Math.sin(Math.PI * k(t, 11.95, .4)))})`;
+  b.classList.toggle('ok', hecha);
+  b.style.setProperty('--c', `var(--${t < 10.2 ? 'porhacer' : 'curso'})`); b.style.setProperty('--p', Math.floor(k(t, 10.2, 1.4) * 4) / 4);
+  $('#est').textContent = t < 8.8 ? '' : t < 10.2 ? 'Pendiente: vacía' : hecha ? '¡Hecha: sólida!' : 'Se va llenando…';
+  let n = 0;
+  cel.forEach((e, i) => { const a = 13.2 + orden[i] * .1, ok = orden[i] < 18 && t >= a; if (ok) n++; e.classList.toggle('ok', ok); e.style.transform = `scale(${1 + .28 * Math.sin(Math.PI * k(t, a, .3)) * (orden[i] < 18)})`; });
+  $('#bar').style.width = $('#pct').textContent = Math.round((n / N) * 100) + '%';
+  $('#arco').style.strokeDashoffset = 1.01 - sale(k(t, 16.8, .9));
+  $$('.par .bx').forEach((e) => { if (e !== e.parentNode.firstChild) e.style.opacity = 1 - .75 * k(t, 16.8, .4); });
+  const f = sale(k(t, 21.55, .5));
+  $('#h6a').style.opacity *= 1 - f; $('#h6b').style.opacity = f;
+  muchas.forEach((e, i) => { e.style.opacity = k(t, 20.2 + i * .012, .15) * (1 - f); e.style.transform = `scale(${1 - f * .4})`; });
+  [...$('#tres').children].forEach((e, i) => { const x = sale(k(t, 21.75 + i * .25, .5)); e.style.transform = `translateY(${(1 - x) * 80}px)`; e.style.opacity = x * (i ? 1 - .65 * k(t, 23.55, .4) : 1); });
+  $('#tres').firstElementChild.style.borderColor = t >= 23.55 ? '#5aa6f2' : ''; $('#sig').style.display = t >= 23.55 ? '' : 'none';
+};
+const t0 = performance.now(); (function loop() { if (document.body.classList.contains('render')) return; window.at(((performance.now() - t0) / 1000) % 31); requestAnimationFrame(loop); })();
+</script></body></html>

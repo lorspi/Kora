@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kora: tus proyectos, en un lugar que es tuyo</title>
+<meta name="description" content="Kora organiza las tareas y los documentos de tu equipo. Es gratis, de código abierto y guarda todo en una carpeta de tu computador o en la nube de tu propia cuenta.">
+<link rel="canonical" href="https://lab.lorspi.com/kora/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="es_CO">
+<meta property="og:url" content="https://lab.lorspi.com/kora/">
+<meta property="og:title" content="Kora: tus proyectos, en un lugar que es tuyo">
+<meta property="og:description" content="Tareas y documentos para tu equipo. Gratis, de código abierto y con los datos en tus manos.">
+<meta property="og:image" content="https://lab.lorspi.com/kora/img/compartir.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#111317">
+<link rel="icon" href="img/icon.svg" type="image/svg+xml">
+<link rel="preload" href="letra/sen-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+
+<header class="cabecera">
+  <a href="#contenido" class="logo"><img src="img/logo-dark.svg" alt="Kora" width="146" height="60"></a>
+  <nav aria-label="Secciones">
+    <a href="#caracteristicas">Características</a>
+    <a href="#datos">Tus datos</a>
+    <a href="#guias">Guías</a>
+  </nav>
+  <a class="boton chico" href="https://kora.lorspi.com" target="_blank" rel="noopener">Abrir Kora<span class="oculto"> (se abre en una pestaña nueva)</span></a>
+</header>
+
+<main id="contenido">
+  <section class="ancho portada">
+    <h1>Tus proyectos, en un lugar que es tuyo</h1>
+    <div>
+      <p>Kora organiza las tareas y los documentos de tu equipo. Es gratis, de código abierto y guarda todo en una carpeta de tu computador o en la nube de tu propia cuenta.</p>
+      <p class="acciones">
+        <a class="boton" href="https://kora.lorspi.com" target="_blank" rel="noopener">Abrir Kora<span class="oculto"> (se abre en una pestaña nueva)</span></a>
+        <a class="boton linea" href="https://github.com/lorspi/Kora">Ver el código en GitHub</a>
+      </p>
+    </div>
+  </section>
+
+  <!-- La demostración. Los títulos y las descripciones se escriben aquí; los pasos de cada animación, en demo.js -->
+  <section class="ancho demo" id="caracteristicas" aria-labelledby="t-demo">
+    <h2 id="t-demo">Elige una característica y mírala funcionar</h2>
+    <ul class="lista-demo">
+      <li data-escena="tareas"><h3>Lista, Kanban y tabla</h3><p>Crea una tarea en segundos y mira la misma lista como te sirva en cada momento. Con prioridad, esfuerzo, fecha límite, subtareas y dependencias.</p></li>
+      <li data-escena="documentos"><h3>Documentos</h3><p>Un editor por bloques para actas, guías y planes: listas de tareas, tablas, imágenes y diagramas, junto a las tareas del proyecto.</p></li>
+      <li data-escena="comentarios"><h3>Comentarios y menciones</h3><p>Comenta una frase concreta de un documento y menciona a quien deba verla. La conversación queda junto al texto.</p></li>
+      <li data-escena="equipo"><h3>Edición en tiempo real</h3><p>En un proyecto en la nube, varias personas escriben a la vez en el mismo documento y cada una ve dónde está la otra.</p></li>
+      <li data-escena="carga"><h3>Carga del equipo</h3><p>Cada tarea es una caja y cada persona, una torre. De un vistazo sabes quién tiene mucho, qué comparten y cuánto han avanzado.</p></li>
+      <li data-escena="revisores"><h3>Responsables y revisores</h3><p>Unas personas hacen la tarea y otras la revisan. El estado decide a quién le toca ahora.</p></li>
+      <li data-escena="avatares"><h3>Blobatares</h3><p>Un personaje para cada persona del equipo: diez formas, catorce expresiones y seis tonos, creados en tu propio navegador.</p></li>
+      <li data-escena="datos"><h3>Archivos que puedes abrir</h3><p>Los documentos son Markdown y las tareas, JSON. Puedes leerlos, copiarlos y editarlos con otros programas, aunque no uses Kora.</p></li>
+    </ul>
+    <noscript><img class="fija" src="demo/tareas-kanban.webp" width="1600" height="900" alt="Un tablero Kanban en Kora con las tareas de un proyecto"></noscript>
+  </section>
+
+  <section class="banda" id="datos" aria-labelledby="t-datos">
+    <div class="ancho">
+      <h2 id="t-datos">Tú decides dónde viven tus datos</h2>
+      <p class="intro">Kora no tiene un servidor propio que guarde tus proyectos. Al crear cada uno, eliges entre tres sitios, y los tres son tuyos.</p>
+      <div class="sitios">
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 13a4 4 0 0 1 4-4h9l5 6h16a4 4 0 0 1 4 4v17a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4z"/></svg>
+          <h3>Una carpeta de tu computador</h3>
+          <p>Lo más directo para empezar. No necesitas registrarte en ningún servicio y puedes trabajar sin conexión.</p>
+          <p class="nota">Funciona en Chrome y Edge para computador.</p>
+        </article>
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 38a9 9 0 0 1-1-17.9A12 12 0 0 1 36 18a10 10 0 0 1-1 20z"/></svg>
+          <h3>Tu cuenta de Cloudflare</h3>
+          <p>La opción recomendada para equipos: cambios en tiempo real e invitaciones por persona. Se instala con un botón.</p>
+          <p class="nota">Basta con la cuenta gratuita. <a href="https://github.com/lorspi/Kora#proyectos-en-la-nube">Ver los pasos</a></p>
+        </article>
+        <article>
+          <svg viewBox="0 0 48 48" aria-hidden="true"><ellipse cx="24" cy="11" rx="16" ry="6"/><path d="M8 11v26c0 3.3 7.200 6 16 6s16-2.7 16-6V11M8 24c0 3.3 7.200 6 16 6s16-2.7 16-6"/></svg>
+          <h3>Tu proyecto de Firebase</h3>
+          <p>Si tu equipo ya usa Firebase, conecta un proyecto y sincroniza los cambios al instante.</p>
+          <p class="nota">Kora te guía paso a paso al crearlo.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="ancho" id="guias" aria-labelledby="t-guias">
+    <h2 id="t-guias">Guías en video</h2>
+    <div class="videos">
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720" poster="video/responsables-y-revisores.webp" aria-label="Guía: responsables y revisores">
+          <source src="video/responsables-y-revisores.mp4" type="video/mp4">
+          <track kind="captions" srclang="es" label="Español" src="video/responsables-y-revisores.vtt">
+        </video>
+        <figcaption><h3>Responsables y revisores</h3><p>Cómo pasar una tarea de quien la hace a quien la revisa. 1 min 49 s.</p></figcaption>
+      </figure>
+      <figure>
+        <video controls preload="none" playsinline width="1280" height="720" poster="video/carga-del-equipo.webp" aria-label="Guía: carga del equipo">
+          <source src="video/carga-del-equipo.mp4" type="video/mp4">
+          <track kind="captions" srclang="es" label="Español" src="video/carga-del-equipo.vtt">
+        </video>
+        <figcaption><h3>Carga del equipo</h3><p>Cómo leer las torres, filtrar y repartir mejor el trabajo. 2 min 13 s.</p></figcaption>
+      </figure>
+    </div>
+
+    <div class="novedades">
+      <h2>Novedades</h2>
+      <dl>
+        <div><dt>1.11</dt><dd><b>Responsables y revisores.</b> El estado de la tarea decide a quién le toca.</dd></div>
+        <div><dt>1.10</dt><dd><b>Carga del equipo.</b> Las tareas de cada persona, en cajas.</dd></div>
+        <div><dt>1.9</dt><dd><b>Blobatares.</b> Un personaje como avatar.</dd></div>
+      </dl>
+      <a href="https://github.com/lorspi/Kora/blob/main/CHANGELOG.md">Ver todos los cambios</a>
+    </div>
+  </section>
+
+  <section class="cierre" aria-labelledby="t-cierre">
+    <div class="ancho">
+      <h2 id="t-cierre">La simplicidad es una característica, no una limitación</h2>
+      <div>
+        <p>Kora hace pocas cosas y busca hacerlas bien. No hay suscripciones ni formatos cerrados, y cada función nueva tiene que justificar su existencia.</p>
+        <p>Abre Kora, elige una carpeta y empieza con un proyecto de ejemplo. No hay nada que instalar.</p>
+        <p class="acciones"><a class="boton oscuro" href="https://kora.lorspi.com" target="_blank" rel="noopener">Abrir Kora<span class="oculto"> (se abre en una pestaña nueva)</span></a></p>
+      </div>
+      <div class="grupo" aria-hidden="true"><img src="img/ana.svg" alt=""><img src="img/diego.svg" alt=""><img src="img/laura.svg" alt=""><img src="img/valeria.svg" alt=""></div>
+    </div>
+  </section>
+</main>
+
+<footer class="ancho">
+  <p>Hecho con cariño por <a href="https://lorspi.com">lorspi</a>. Código abierto con licencia Apache 2.0.</p>
+  <p><a href="https://github.com/lorspi/Kora">GitHub</a> <a href="https://github.com/lorspi/Kora/issues">Reportar un error</a> <a href="https://ko-fi.com/lorspi">Apoyar el proyecto</a></p>
+</footer>
+
+<script>
+// La cabecera toma fondo en cuanto la página se desplaza
+{ const pon = () => document.querySelector('.cabecera').classList.toggle('fija', scrollY > 8); addEventListener('scroll', pon, { passive: true }); pon(); }
+</script>
+<script src="demo/marcas.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>

@@ -1,0 +1,74 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Carrusel · Responsables y revisores</title><link rel="stylesheet" href="kora.css">
+<style>
+.post .pie { bottom: 60px } .post p { margin-top: 30px } .eti { display: inline-block; font-size: 32px; font-weight: 700; color: var(--fondo); background: var(--amarillo); padding: 12px 28px; border-radius: 99px; margin-bottom: 40px }
+.zona { position: absolute; left: 84px; right: 84px; }
+.dos { display: flex; align-items: center; justify-content: space-between; padding: 70px 48px; } .dos p { margin: 0 }
+.paso { display: grid; grid-template-columns: 130px 1fr auto; align-items: center; gap: 40px; padding: 34px 40px; --s: 130px; } .paso p { margin: 0; font-size: 38px } .paso img { height: 110px }
+</style><body>
+
+<section class="pieza post" data-out="carrusel/01-portada.png">
+  <span class="eti">Nuevo en Kora</span>
+  <h1>¿Ya está lista, o falta <em>revisarla?</em></h1>
+  <p>Ahora cada tarea sabe quién la hace y quién la revisa.</p>
+  <svg class="zona" style="left:0;top:595px" width="1080" height="190" fill="none" stroke="#f4f3f1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><path d="M250,170 C300,10 700,10 800,150 M800,150 l-8,-46 M800,150 l-46,-16"/></svg>
+  <div class="zona" style="bottom:190px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 40px">
+    <div class="persona"><div style="--s:130px;opacity:.35" data-html="caja(C(1))"></div><img src="../assets/diego.svg" height="170">Diego la hace</div>
+    <div class="persona"><div style="--s:130px" data-html="caja(R())"></div><img src="../assets/laura.svg" height="170">Laura la revisa</div>
+  </div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>Desliza →</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/02-dos-grupos.png">
+  <h2>Unos la hacen, <em>otros la revisan</em></h2>
+  <p>Elige a una o a varias personas en cada grupo.</p>
+  <div class="zona" style="top:480px;display:grid;gap:34px">
+    <div class="tarjeta dos"><p><b>Responsables</b><br>Hacen el trabajo.</p><div style="display:flex;gap:34px"><img src="../assets/diego.svg" height="130"><img src="../assets/valeria.svg" height="130"></div></div>
+    <div class="tarjeta dos"><p><b>Revisores</b><br>Miran que todo esté bien.</p><div style="display:flex;gap:34px"><img src="../assets/laura.svg" height="130"></div></div>
+  </div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>2 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/03-el-estado-decide.png">
+  <h2>El estado decide <em>a quién le toca</em></h2>
+  <p>Cambias el estado y la tarea pasa sola.</p>
+  <div class="zona" style="top:470px;display:grid;gap:30px">
+    <div class="tarjeta paso"><div data-html="caja(C(.6))"></div><p><b>En progreso</b><br>Le toca a Diego.</p><img src="../assets/diego.svg"></div>
+    <div class="tarjeta paso"><div data-html="caja(R())"></div><p><b>En revisión</b><br>Le toca a Laura.</p><img src="../assets/laura.svg"></div>
+    <div class="tarjeta paso"><div data-html="caja(H())"></div><p><b>Listo</b><br>Cuenta para Diego, que la hizo.</p><img src="../assets/diego.svg"></div>
+  </div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>3 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/04-va-y-vuelve.png">
+  <h2>¿Algo por corregir? <em>Vuelve sola</em></h2>
+  <p>Quien revisa la devuelve cambiando el estado. Nadie tiene que reasignarla.</p>
+  <svg class="zona" style="left:0;top:470px" width="1080" height="640" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke="#f38c26"><path d="M270,190 C340,40 740,40 810,190"/><path d="M810,190 l-6,-48 M810,190 l-45,-20"/></g>
+    <g stroke="#308ce8"><path d="M810,490 C740,640 340,640 270,490"/><path d="M270,490 l6,48 M270,490 l45,20"/></g></svg>
+  <div class="zona" style="top:690px;display:flex;justify-content:space-between;padding:0 60px"><div class="persona"><img src="../assets/diego.svg" height="190">Diego</div><div class="persona"><img src="../assets/laura.svg" height="190">Laura</div></div>
+  <div class="zona" style="top:600px;text-align:center"><span class="chip" style="--c:var(--revision)">En revisión</span></div>
+  <div class="zona" style="top:978px;text-align:center"><span class="chip" style="--c:var(--curso)">En progreso</span></div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>4 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/05-le-toca-ahora.png">
+  <h2>Siempre se sabe <em>a quién le toca</em></h2>
+  <p>La tarea te lo dice: «Le toca ahora».</p>
+  <div class="ventana zona" style="top:550px;height:505px;background:#282c34"><img src="../../capturas/09-detalles.png" style="width:840px;position:absolute;left:34px;top:40px"></div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>5 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/06-por-revisar.png">
+  <h2>Lo que falta revisar, <em>en tu torre</em></h2>
+  <p>En la carga del equipo aparece en naranja, con un ojo, encima de quien la revisa.</p>
+  <div class="ventana zona" style="top:590px;height:545px;background:var(--tarjeta)"><img src="../../capturas/08-torres.png" style="width:2350px;max-width:none;position:absolute;left:-50px;top:-130px"></div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>6 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/07-pruebala.png" style="display:flex;flex-direction:column;justify-content:center">
+  <img src="../assets/logo-dark.svg" style="width:430px;margin:0 0 50px -34px">
+  <h1>Pásala a <em>quien sigue</em></h1>
+  <p>Kora es gratis y de código abierto. Tus proyectos se quedan en una carpeta de tu computador, o en la nube de tu equipo.</p>
+  <div style="margin-top:60px;align-self:flex-start;background:var(--amarillo);color:var(--fondo);font-weight:800;font-size:54px;padding:30px 52px;border-radius:32px">kora.lorspi.com →</div>
+</section>
+<script src="kora.js"></script></body></html>

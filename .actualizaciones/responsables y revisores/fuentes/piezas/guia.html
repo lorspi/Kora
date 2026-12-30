@@ -1,0 +1,110 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Guía · Responsables y revisores</title><link rel="stylesheet" href="kora.css">
+<style>
+/* Guía horizontal con voz. Todo sale de guia/guion.json (voz.mjs → palabras.py → pasos.mjs): los tiempos se piden por palabra con q(capítulo, palabra, vez). */
+#g { width: 1920px; height: 1080px; }
+#app { position: absolute; left: 160px; top: 34px; width: 1600px; height: 900px; border-radius: 22px; overflow: hidden; border: 2px solid var(--borde); box-sizing: content-box; margin: -2px; background: var(--fondo); }
+#cam { position: absolute; inset: 0; transform-origin: 0 0; } #cam > img { position: absolute; inset: 0; width: 1600px; height: 900px; }
+#aro { position: absolute; border-radius: 10px; } #cur { position: absolute; left: 0; top: 0; width: 34px; transform-origin: 0 0; filter: drop-shadow(0 3px 5px #000a); } #onda { position: absolute; width: 60px; height: 60px; margin: -30px; border-radius: 50%; border: 5px solid var(--amarillo); }
+#tira { position: absolute; left: 160px; right: 160px; top: 950px; height: 112px; display: flex; align-items: center; gap: 44px; }
+#cap { flex: none; width: 330px; font-size: 27px; font-weight: 700; line-height: 1.2; display: flex; gap: 18px; align-items: center; color: var(--tinta); } #cap b { flex: none; width: 50px; height: 50px; border-radius: 13px; background: var(--amarillo); color: var(--fondo); display: grid; place-items: center; font-weight: 800; }
+#sub { font-size: 38px; line-height: 1.25; font-weight: 600; color: var(--tinta); text-wrap: balance; }
+#av { position: absolute; left: 0; bottom: 0; height: 7px; background: var(--amarillo); }
+.gr { position: absolute; left: 0; top: 0; width: 1920px; height: 940px; background: var(--fondo); overflow: hidden; } .gr h1 { font-size: 112px; }
+.dosg { display: flex; align-items: center; justify-content: space-between; padding: 40px 56px; } .dosg p { margin: 0; font-size: 44px } .dosg img { height: 150px; margin-left: 24px }
+.globo { position: absolute; font-size: 42px; font-weight: 700; padding: 24px 36px; border-radius: 30px; background: var(--tarjeta); border: 2px solid var(--borde); white-space: nowrap; }
+</style><body>
+<section class="pieza" id="g" data-video="video/guia-responsables-y-revisores.mp4">
+  <div id="app"><div id="cam"><div id="aro"></div><div id="onda"></div><svg id="cur" viewBox="0 0 24 28"><path d="M2 2v20l5.4-5 3.6 8.4 4-1.7-3.6-8.2H19z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div>
+
+  <div class="gr" id="g1"><h1 style="position:absolute;left:160px;top:80px">Una la hace, <em>otra la revisa</em></h1>
+    <div class="persona" style="position:absolute;left:330px;bottom:60px"><img src="../assets/diego.svg" height="230">Diego</div><div class="persona" style="position:absolute;right:330px;bottom:60px"><img src="../assets/laura.svg" height="230">Laura</div>
+    <div id="quieta" style="position:absolute;left:860px;top:590px;--s:200px" data-html="caja(C(1))"></div>
+    <div class="globo" id="gl1" style="left:300px;top:400px">Ya terminé</div><div class="globo" id="gl2" style="right:250px;top:400px">¿Me toca a mí?</div></div>
+  <div class="gr" id="g2"><div style="position:absolute;left:160px;right:160px;top:110px;display:flex;align-items:center;gap:44px"><img src="../assets/icon.svg" height="150"><h1>Responsables <em>y revisores</em></h1></div>
+    <div style="position:absolute;left:160px;right:160px;top:390px;display:grid;gap:36px"><div class="tarjeta dosg t2"><p><b>Responsables</b><br>Hacen la tarea</p><span><img src="../assets/diego.svg"><img src="../assets/valeria.svg"></span></div><div class="tarjeta dosg t2"><p><b>Revisores</b><br>La revisan</p><img src="../assets/laura.svg"></div></div></div>
+  <div class="gr" id="g4"><h1 style="position:absolute;left:160px;top:120px">¿Sin revisión? <em id="rep">Igual que antes</em></h1>
+    <div style="position:absolute;left:0;right:0;top:420px;display:flex;justify-content:center;gap:110px;--s:240px"><div class="persona t4"><div data-html="caja(P())"></div>Por hacer</div><div class="persona t4"><div data-html="caja(C(.6))"></div>En progreso</div><div class="persona t4"><div data-html="caja(H())"></div>Listo</div></div></div>
+  <div class="gr" id="g5"><div style="position:absolute;left:160px;top:150px;width:800px"><img src="../assets/logo-dark.svg" style="width:380px;margin-left:-30px"><h1 style="font-size:98px;margin-top:24px">Gratis y de <em>código abierto</em></h1>
+      <div id="url" style="display:inline-block;margin-top:54px;background:var(--amarillo);color:var(--fondo);font-weight:800;font-size:56px;padding:26px 46px;border-radius:28px">kora.lorspi.com →</div><p style="font-size:26px;margin-top:40px">Voz generada con inteligencia artificial</p></div>
+    <div class="ventana" style="position:absolute;left:1010px;top:170px;width:1100px"><img src="../../capturas/02-panel.png"></div></div>
+
+  <div id="tira"><div id="cap"><b></b><span></span></div><div id="sub"></div></div><div id="av"></div>
+</section>
+<script src="kora.js"></script><script src="../guia/pasos/pasos.js"></script><script src="../guia/voz/palabras.js"></script><script src="../guia/guion.js"></script><script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], lim = (x) => Math.min(1, Math.max(0, x));
+const k = (t, a, d) => lim((t - a) / d), suave = (x) => (x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2), sale = (x) => 1 - (1 - x) ** 3;
+const limpia = (w) => w.toLowerCase().normalize('NFD').replace(/[^a-z0-9ñ]/g, '');
+// Capítulos en el tiempo, con las palabras del guion (la transcripción solo aporta el instante)
+let T = .5; const INI = {}, PAL = {};
+for (const c of GUION) {
+  const v = VOZ[c.id], ws = c.texto.split(' ');
+  if (ws.length !== v.palabras.length) throw new Error(`Capítulo ${c.id}: ${ws.length} palabras en el guion y ${v.palabras.length} en la voz`);
+  INI[c.id] = T; PAL[c.id] = ws.map((w, i) => ({ w, s: T + v.palabras[i][1], e: T + v.palabras[i][2] })); T += v.dur + .9;
+}
+const DUR = Math.ceil((T + 1.6) * 10) / 10; $('#g').dataset.dur = DUR;
+window.AUDIO = GUION.map((c) => [`../guia/voz/${c.id}.mp3`, Math.round(INI[c.id] * 1000)]);
+const q = (c, w, n = 1) => { const x = PAL[c].filter((p) => limpia(p.w) === limpia(w))[n - 1]; if (!x) throw new Error(`Sin «${w}» en el capítulo ${c}`); return x.s; };
+// Subtítulos: por frases
+const SUBS = [];
+for (const c of GUION) { let f = []; const ws = PAL[c.id]; ws.forEach((p, i) => { f.push(p); const l = f.map((x) => x.w).join(' '), fin = /[.?!:]$/.test(p.w), coma = /,$/.test(p.w), quedan = ws.slice(i + 1).map((x) => x.w).join(' ').length;
+  if (i === ws.length - 1 || (fin && l.length > 22) || (coma && l.length > 46 && quedan > 18) || l.length > 92) { SUBS.push({ a: f[0].s, b: p.e, x: l.replace(/\bCora\b/g, 'Kora') }); f = []; } }); }
+SUBS.forEach((s, i) => { const sig = SUBS[i + 1]; s.b = sig ? Math.min(sig.a, s.b + .8) : s.b + 1.5; });
+const hms = (t) => new Date(t * 1000).toISOString().slice(11, 23).replace('.', ',');
+window.SRT = SUBS.map((s, i) => `${i + 1}\n${hms(s.a)} --> ${hms(s.b)}\n${s.x}\n`).join('\n');
+window.CAPITULOS = GUION.map((c, i) => `${i ? hms(INI[c.id] - .3).slice(3, 8) : '00:00'} ${c.titulo}`).join('\n');
+
+// ── Pantallas: [instante, paso] ──
+const PS = PASOS, centro = ([x, y, w, h]) => [x + w / 2, y + h / 2], campo = [1113, 491];
+const PANT = [[0, 'lista'], [q(2, 'tarea') + .35, 'panel'], [q(2, 'personas') + .25, 'elegida'], [q(3, 'estado') + .15, 'estado'], [q(3, 'revisión') + .45, 'revision'], [q(3, 'En', 2) - .15, 'enlista'],
+  [INI[4] - .4, 'revision'], [q(4, 'devuelve') + .1, 'devolver'], [q(4, 'progreso') + .45, 'devuelta'], [q(4, 'Todo') - .1, 'revision'], [q(4, 'pasa') + .1, 'terminar'], [q(4, 'Listo') + .35, 'lista-hecha'],
+  [INI[5] - .3, 'carga'], [q(5, 'torre') + .15, 'caja'], [q(5, 'no') - .1, 'carga'], [q(5, 'Así') - .1, 'tus-tareas'],
+  [INI[6] - .3, 'enlista'], [q(6, 'Usas') - .1, 'diseno'], [q(6, 'Config') + .3, 'config'], [q(6, 'Revisión', 2) + .35, 'marcada'], [q(6, 'cambios') + .35, 'guardada']];
+const IMG = {}; for (const [, n] of PANT) if (!IMG[n]) { const i = new Image(); i.src = `../guia/pasos/${n}.jpg`; $('#cam').prepend(i); IMG[n] = i; }
+// ── Cámara: [instante, zoom, centro x, centro y] ──
+const TODO = [1, 800, 450], DET = [1.85, 1190, 560], TORRES = [1.7, 830, 440];
+const CAM = [[0, 1.3, 900, 380], [q(2, 'tarea') + .5, ...TODO], [q(2, 'Detalles') - .2, ...DET], [q(2, 'Le') - .3, 2.2, 1220, 640], [INI[3] - .2, ...DET], [q(3, 'En', 2) - .2, ...TODO], [q(3, 'revisores') - .2, 2.3, 1300, 540],
+  [INI[4] - .4, ...DET], [q(4, 'cuenta') - .2, 2.1, 1200, 620], [INI[5] - .4, 1.25, 900, 380], [q(5, 'por') - .2, ...TORRES], [q(5, 'Aparece') - .3, 2.2, 600, 440], [q(5, 'no') - .3, 1.9, 800, 440], [q(5, 'Así') - .1, 1.5, 850, 640],
+  [INI[6] - .4, 1.3, 900, 500], [q(6, 'Usas') - .2, 1.2, 700, 380], [q(6, 'Config') - .5, 1.9, 600, 230], [q(6, 'y') - .1, 1.8, 925, 600]];
+// ── Resaltados: [desde, hasta, rectángulo] ──
+const PN = PS.panel, ARO = [[q(2, 'equipo') - .1, q(2, 'está') - .1, PN.resp], [q(2, 'está') - .1, q(2, 'Marca') - .2, PN.rev], [q(2, 'Diego') - .1, q(2, 'y') , PN.resp], [q(2, 'Laura') - .1, q(2, 'La') - .2, PN.rev], [q(2, 'Le') - .1, q(2, 'Por') - .1, PS.elegida.toca], [q(2, 'momento') - .1, INI[3] - .5, PN.resp],
+  [q(3, 'pasa') - .1, q(3, 'Nadie') - .2, PN.rev], [q(3, 'junto') - .3, INI[4] - .6, PS.enlista.gente], [q(4, 'vuelve') - .1, q(4, 'Todo') - .3, PN.resp], [q(4, 'para') - .1, q(4, 'Si') - .3, PN.resp], [q(4, 'varios') - .1, INI[5] - .5, PN.rev],
+  [q(5, 'color') - .1, q(5, 'Aparece') - .3, PS.carga.leyenda], [q(5, 'Aparece') - .1, q(5, 'torre'), [397, 385, 51, 24]], [q(5, 'no') + .1, q(5, 'Así') - .3, [845, 378, 167, 214]], [q(5, 'lo', 2) - .2, INI[6] - .5, PS['tus-tareas'].fila],
+  [q(6, 'Revisión') - .2, q(6, 'Usas') - .3, [283, 451, 1290, 36]], [q(6, 'marca') - .3, q(6, 'Revisión', 2) - .1, PS.config.fila]];
+// ── Cursor: [llega, x, y, ¿clic?]; se esconde fuera de los tramos ──
+const CUR = [[INI[2] - .5, 900, 620], [q(2, 'tarea') + .1, 520, 432, 1], [q(2, 'Marca'), 1450, 760], [q(2, 'personas') + .05, ...centro(PN.laura), 1], [q(3, 'cambia') - .3, 1300, 760], [q(3, 'estado') - .05, ...campo, 1], [q(3, 'revisión') + .25, ...centro(PS.estado.opcion), 1],
+  [q(4, 'Laura') - .1, 1300, 760], [q(4, 'devuelve') - .1, ...campo, 1], [q(4, 'progreso') + .25, ...centro(PS.devolver.opcion), 1], [q(4, 'Todo') + .1, 1300, 760], [q(4, 'pasa') - .1, ...campo, 1], [q(4, 'Listo') + .15, ...centro(PS.terminar.opcion), 1],
+  [q(5, 'Aparece'), 640, 560], [q(5, 'torre'), ...centro(PS.carga.caja)], [q(6, 'Abre'), 800, 420], [q(6, 'Config') + .1, ...centro(PS.diseno.config), 1], [q(6, 'marca'), 980, 660], [q(6, 'Revisión', 2) + .15, ...centro(PS.config.boton), 1], [q(6, 'cambios') + .1, ...centro(PS.marcada.guardar), 1]];
+const VER = [[INI[2] - .3, q(2, 'tarea') + .7], [q(2, 'Marca'), q(2, 'personas') + .8], [q(3, 'cambia') - .3, q(3, 'revisión') + .8], [q(4, 'Laura') - .1, q(4, 'progreso') + .8], [q(4, 'Todo') + .1, q(4, 'Listo') + .7], [q(5, 'Aparece'), q(5, 'no') - .1], [q(6, 'Abre'), INI[7] - .5]];
+const GRAF = [['#g1', -1, q(1, 'Por') - .2], ['#g2', q(1, 'Por') - .2, INI[2] - .4], ['#g4', INI[7] - .4, q(7, 'Cora') - .3], ['#g5', q(7, 'Cora') - .3, 1e9]];
+let SIG = []; const pon = (e, p, v) => { e.style[p] = v; SIG.push(v); };
+const ultimo = (L, t) => { let i = -1; while (i + 1 < L.length && L[i + 1][0] <= t) i++; return i; };
+window.at = (t) => {
+  SIG = [];
+  const i = Math.max(0, ultimo(PANT, t)), act = PANT[i][1], ant = i ? PANT[i - 1][1] : act, f = /^cae/.test(act) ? 1 : k(t, PANT[i][0], .22);
+  for (const n in IMG) { pon(IMG[n], 'opacity', n === act ? f.toFixed(2) : n === ant ? 1 : 0); IMG[n].style.zIndex = n === act ? 2 : 1; }
+  // cámara: cada movimiento dura 0,9 s, desde donde esté la anterior
+  let c = CAM[0].slice(1); for (const [a, ...z] of CAM) { if (t < a) break; const x = suave(k(t, a, .9)); c = c.map((v, j) => v + (z[j] - v) * x); }
+  const [z, cx, cy] = c, tx = Math.min(0, Math.max(1600 - 1600 * z, 800 - cx * z)), ty = Math.min(0, Math.max(900 - 900 * z, 450 - cy * z));
+  pon($('#cam'), 'transform', `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${z.toFixed(4)})`);
+  const r = ARO.find(([a, b]) => t >= a && t < b), aro = $('#aro'), o = r ? Math.min(k(t, r[0], .2), k(r[1], t, .15)) : 0; pon(aro, 'opacity', o.toFixed(2)); aro.style.zIndex = 3;
+  if (r) { const [x, y, w, h] = r[2], m = 5; Object.assign(aro.style, { left: x - m + 'px', top: y - m + 'px', width: w + 2 * m + 'px', height: h + 2 * m + 'px', boxShadow: `0 0 0 ${3.5 / z}px #febe00, 0 0 0 3000px rgb(8 9 12 / .5)` }); SIG.push(r[2].join()); }
+  const j = ultimo(CUR.map(([a, ...x]) => [a - .7, ...x]), t), cur = $('#cur'), ve = VER.some(([a, b]) => t >= a && t < b); pon(cur, 'opacity', ve ? 1 : 0); cur.style.zIndex = 5;
+  const onda = $('#onda'); let op = 0; onda.style.zIndex = 4;
+  if (ve && j >= 0) { const [a, x, y] = CUR[j], p = CUR[j - 1] ?? CUR[j], u = suave(k(t, a - .7, .7)), X = p[1] + (x - p[1]) * u, Y = p[2] + (y - p[2]) * u; pon(cur, 'transform', `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) scale(${(1.25 / z).toFixed(3)})`);
+    const cl = [...CUR].reverse().find((e) => e[3] && t >= e[0] && t < e[0] + .5); if (cl) { const v = k(t, cl[0], .5); op = 1 - v; onda.style.left = cl[1] + 'px'; onda.style.top = cl[2] + 'px'; pon(onda, 'transform', `scale(${((.3 + v) / z).toFixed(3)})`); } }
+  pon(onda, 'opacity', op.toFixed(2));
+  // escenas gráficas
+  for (const [s, a, b] of GRAF) pon($(s), 'opacity', t < a || t > b + .3 ? 0 : Math.min(k(t, a, .3), 1 - k(t, b, .3)).toFixed(2));
+  const entra = (e, a) => { const x = sale(k(t, a, .5)); pon(e, 'opacity', x.toFixed(2)); pon(e, 'transform', `translateY(${((1 - x) * 40).toFixed(1)}px)`); };
+  entra($('#gl1'), q(1, 'cree') - .1); entra($('#gl2'), q(1, 'no') - .1); pon($('#quieta'), 'opacity', (1 - .6 * k(t, q(1, 'quedan'), .5)).toFixed(2));
+  $$('.t2').forEach((e, i) => entra(e, [q(1, 'responsables') - .2, q(1, 'revisores') - .2][i]));
+  $$('.t4').forEach((e, i) => entra(e, INI[7] + i * .35)); entra($('#rep'), q(7, 'todo') - .1); entra($('#url'), q(7, 'Ábrela'));
+  // tira
+  const ci = GUION.findLastIndex((g) => t >= INI[g.id] - .4), cap = GUION[Math.max(0, ci)]; $('#cap b').textContent = cap.id; $('#cap span').textContent = cap.titulo;
+  const s = SUBS.find((x) => t >= x.a - .05 && t < x.b); $('#sub').textContent = s?.x ?? ''; SIG.push(cap.id, s?.x ?? '');
+  pon($('#av'), 'width', Math.round((t / DUR) * 480) * 4 + 'px');
+  return SIG.join('|');
+};
+const zoom = new URLSearchParams(location.search).get('zoom'); if (zoom) document.body.style.zoom = zoom;
+const t0 = performance.now(); (function loop() { if (document.body.classList.contains('render')) return; window.at(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })();
+</script></body></html>
