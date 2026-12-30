@@ -69,6 +69,8 @@ export interface TaskStatus {
   name: string;
   color: string; // Hex color
   isCompleted: boolean;
+  /** Tasks here are with their reviewers (read it with isReviewStatus, lib/review) */
+  isReview?: boolean;
 }
 
 export interface TaskList {
@@ -100,6 +102,8 @@ export interface Task {
   statusId: string; // Status ID
   dueDate: string; // YYYY-MM-DD
   assignees: string[]; // List of User UUIDs
+  /** Who has the task while its status is a review one (User UUIDs, lib/review) */
+  reviewers?: string[];
   priority: 'low' | 'medium' | 'high' | 'urgent';
   /** Optional effort level */
   effort?: TaskEffort;

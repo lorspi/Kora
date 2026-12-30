@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kora-cache-1.10.0';
+const CACHE_NAME = 'kora-cache-1.11.0';
 const ASSETS = [
   '/',
   '/index.html',

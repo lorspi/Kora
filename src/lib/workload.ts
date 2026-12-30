@@ -10,6 +10,7 @@
  */
 import type { SystemUser, Task, TaskActivityLog, TaskList, TaskStatus } from '../types';
 import { effortLevel } from './effort';
+import { taskTurn } from './review';
 
 /** Column of the tasks nobody has (or whose people left the project). */
 export const UNASSIGNED = '__unassigned__';
@@ -26,7 +27,9 @@ export interface LoadTask {
   overdue: boolean;
   /** Waits for a task that isn't done yet */
   blocked: boolean;
-  /** Assignees still in the project */
+  /** It's with its reviewers, waiting for their review */
+  inReview: boolean;
+  /** Who has it now (lib/review), of those still in the project */
   people: string[];
   /** Completed share of its subtasks (0-1); null without subtasks */
   progress: number | null;
@@ -90,6 +93,7 @@ export function buildLoadTasks(
     const status = statusOf(task);
     const done = !!status?.isCompleted;
     const subtasks = task.subtasks ?? [];
+    const turn = taskTurn(task, status, userIds);
     result.push({
       task,
       list,
@@ -99,7 +103,8 @@ export function buildLoadTasks(
       doneAt: done ? changes.get(task.id) ?? task.lastEditedAt ?? 0 : 0,
       overdue: !done && !!task.dueDate && task.dueDate < today,
       blocked: !done && (task.dependencies ?? []).some((id) => pendingIds.has(id)),
-      people: [...new Set(task.assignees ?? [])].filter((id) => userIds.has(id)),
+      inReview: turn.role === 'reviewers',
+      people: turn.people,
       progress: subtasks.length ? subtasks.filter((s) => s.isCompleted).length / subtasks.length : null,
     });
   }

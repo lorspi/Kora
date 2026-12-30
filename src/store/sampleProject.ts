@@ -84,7 +84,7 @@ export async function buildSampleProject(firstUser: SystemUser): Promise<SampleP
   const launchStatuses: TaskStatus[] = [
     { id: 'todo', name: 'Por hacer', color: '#d1d5db', isCompleted: false },
     { id: 'inprogress', name: 'En progreso', color: '#3b82f6', isCompleted: false },
-    { id: 'review', name: 'En revisión', color: '#f59e0b', isCompleted: false },
+    { id: 'review', name: 'En revisión', color: '#f59e0b', isCompleted: false, isReview: true },
     { id: 'done', name: 'Listo', color: '#10b981', isCompleted: true },
   ];
   const designStatuses: TaskStatus[] = [
@@ -180,6 +180,7 @@ El diseño aprobado está en la tarea del prototipo; esta es la captura de refer
       statusId: 'review',
       dueDate: due(2),
       assignees: [ana.id, diego.id],
+      reviewers: [me.id],
       priority: 'medium',
       effort: 'moderate',
       tags: ['Frontend', 'UX'],
@@ -453,7 +454,7 @@ TypeError: Cannot read properties of undefined (reading 'zipCode')
     log(1, diego, 'comentó', ago(3 * HOUR), {
       text: 'Sí, ya está en las pruebas. Los webhooks los termino mañana; dejo el endpoint aquí por si alguien quiere probar:\n\n`POST /api/webhooks/payments`',
     }),
-    log(2, ana, 'cambió el estado de "En progreso" a "En revisión"', ago(6 * HOUR)),
+    log(2, ana, 'cambió el estado de "En progreso" a "En revisión": envió la tarea a revisión (' + me.name + ')', ago(6 * HOUR)),
     log(2, ana, 'comentó', ago(5 * HOUR), {
       text: 'Lista para revisión. Adjunto cómo se ve en el editor de diseño. **¿Alguien puede probarla en Android?**',
       attachments: ['/attachments/images/captura-editor.png'],

@@ -40,6 +40,7 @@ import {
   GearSix as Settings2
 } from '@phosphor-icons/react';
 import { UserAvatar } from './UserAvatar';
+import { isReviewStatus, taskTurn } from '../lib/review';
 
 type TaskDetailTab = 'details' | 'subtasks' | 'dependencies';
 
@@ -345,6 +346,13 @@ export default function TaskDrawer() {
 
   const blockerTask = getDependencyBlockerTask();
 
+  // Who does the task and, in lists with a review status, who reviews it
+  const peopleGroups: { role: 'assignees' | 'reviewers'; title: string }[] = [{ role: 'assignees', title: 'Equipo Responsable' }];
+  if (activeList?.statuses.some(isReviewStatus) || task.reviewers?.length) peopleGroups.push({ role: 'reviewers', title: 'Revisores' });
+  const currentStatus = activeList?.statuses.find(s => s.id === task.statusId);
+  const turn = taskTurn(task, currentStatus, new Set(users.map(u => u.id)));
+  const turnRole = task.reviewers?.length && turn.people.length && !currentStatus?.isCompleted ? turn.role : null;
+
   const handleTitleBlur = () => {
     if (title.trim() && title !== task.title) updateTask({ ...task, title: title.trim() });
   };
@@ -363,9 +371,9 @@ export default function TaskDrawer() {
     });
   };
 
-  const handleToggleAssignee = (userId: string) => {
-    const assignees = task.assignees.includes(userId) ? task.assignees.filter(id => id !== userId) : [...task.assignees, userId];
-    updateTask({ ...task, assignees });
+  const handleTogglePerson = (role: 'assignees' | 'reviewers', userId: string) => {
+    const ids = task[role] ?? [];
+    updateTask({ ...task, [role]: ids.includes(userId) ? ids.filter(id => id !== userId) : [...ids, userId] });
   };
 
   const handleToggleDependency = (otherTaskId: string) => {
@@ -637,22 +645,31 @@ export default function TaskDrawer() {
                       <input type="date" disabled={isLockedByOther} className="form-date w-full bg-card border border-input text-xs text-foreground py-2 pl-3 rounded-xl focus:outline-none focus:border-ring shadow-card" value={task.dueDate || ''} onChange={(e) => updateTask({ ...task, dueDate: e.target.value })} />
                     </div>
 
-                    <div className="space-y-1.5">
-                      <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block">Equipo Responsable</span>
-                      <div className="max-h-28 overflow-y-auto space-y-1.5 bg-card p-2.5 rounded-xl border border-border shadow-card font-medium">
-                        {users.map(u => {
-                          const isAssigned = task.assignees.includes(u.id);
-                          return (
+                    {peopleGroups.map(({ role, title }) => (
+                      <div key={role} className="space-y-1.5">
+                        <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center justify-between gap-2">
+                          {title}
+                          {turnRole === role && (
+                            <span
+                              className="text-[9px] normal-case tracking-normal px-1.5 py-0.5 -my-0.5 rounded bg-bento-blue-light text-bento-blue"
+                              data-tooltip="Según el estado de la tarea, ahora la tienen estas personas"
+                            >
+                              Le toca ahora
+                            </span>
+                          )}
+                        </span>
+                        <div role="group" aria-label={title} className="max-h-28 overflow-y-auto space-y-1.5 bg-card p-2.5 rounded-xl border border-border shadow-card font-medium">
+                          {users.map(u => (
                             <label key={u.id} className="flex items-center gap-2 cursor-pointer select-none group/u py-0.5">
-                              <input type="checkbox" disabled={isLockedByOther} checked={isAssigned} onChange={() => handleToggleAssignee(u.id)} className="app-checkbox w-3.5 h-3.5 mr-1" />
+                              <input type="checkbox" disabled={isLockedByOther} checked={(task[role] ?? []).includes(u.id)} onChange={() => handleTogglePerson(role, u.id)} className="app-checkbox w-3.5 h-3.5 mr-1" />
                               <UserAvatar user={u} className="w-4 h-4 text-[8px]" />
                               <span className="text-xs text-foreground group-hover/u:text-foreground truncate">{u.name}</span>
                             </label>
-                          );
-                        })}
-                        {users.length === 0 && <span className="text-[10px] text-muted-foreground block text-center py-2">Registra miembros locales.</span>}
+                          ))}
+                          {users.length === 0 && <span className="text-[10px] text-muted-foreground block text-center py-2">Registra miembros locales.</span>}
+                        </div>
                       </div>
-                    </div>
+                    ))}
 
                     <div className="space-y-2.5 col-span-1 @md:col-span-2">
                       <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block">Etiquetas / Tags</span>

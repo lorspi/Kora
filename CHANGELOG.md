@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.11.0] — 2026-12-30
+
+### Added
+
+- **Responsables y revisores**
+  Una tarea puede tener, además de sus responsables, personas que la revisan. El estado decide a quién le toca: al ponerla en revisión pasa a sus revisores; si la devuelven a otro estado, vuelve a sus responsables, y al terminarla cuenta como hecha por los responsables. Nadie se reasigna: los dos grupos se conservan en la tarea.
+  - **Elegir revisores:** en el panel de la tarea, junto al equipo responsable, o con el botón (+) de las vistas de lista, Kanban y tabla. Los revisores aparecen junto a un ojo, y el grupo al que no le toca se ve atenuado.
+  - **Estados de revisión:** en los ajustes de la lista, cualquier estado que no sea de terminación se puede marcar como "Revisión". El estado "Revisión" que Kora crea en cada lista ya lo es, también en las listas que ya existían.
+  - **Carga del equipo:** una tarea en revisión aparece en la torre de sus revisores, con su propio color y un ojo.
+  - **Actividad:** indica cuándo se envió una tarea a revisión, cuándo se devolvió y cuándo terminó la revisión.
+
+  Las tareas sin revisores funcionan igual que antes. Cualquier miembro puede cambiar el estado, y basta con que lo haga uno de los revisores. No hay que actualizar el backend de Cloudflare.
+
 ## [1.10.0] — 2026-12-29
 
 ### Added

@@ -29,6 +29,7 @@ import { saveFirebaseConfigForProject, loadFirebaseConfigForProject, deleteFireb
 import type { CloudflareAdapter, CloudflareLink, CloudflareInvite } from '../lib/cloudflare';
 import { saveCloudflareLinkForProject, loadCloudflareLinkForProject, deleteCloudflareLinkForProject } from '../lib/cloudflareConfigStore';
 import { hashPassword } from '../lib/crypto';
+import { isReviewStatus, statusChangeText } from '../lib/review';
 import { buildSampleProject, SAMPLE_MEDIA } from './sampleProject';
 
 /**
@@ -1207,7 +1208,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const defaultStatuses: TaskStatus[] = [
         { id: 'todo', name: 'Por Hacer', color: '#d1d5db', isCompleted: false },
         { id: 'inprogress', name: 'En Desarrollo', color: '#3b82f6', isCompleted: false },
-        { id: 'review', name: 'Revisión', color: '#f59e0b', isCompleted: false },
+        { id: 'review', name: 'Revisión', color: '#f59e0b', isCompleted: false, isReview: true },
         { id: 'done', name: 'Listo / Completado', color: '#10b981', isCompleted: true }
       ];
 
@@ -1884,7 +1885,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const defaultStatuses: TaskStatus[] = [
         { id: 'todo', name: 'Por Hacer', color: '#d1d5db', isCompleted: false },
         { id: 'inprogress', name: 'En Desarrollo', color: '#3b82f6', isCompleted: false },
-        { id: 'review', name: 'Revisión', color: '#f59e0b', isCompleted: false },
+        { id: 'review', name: 'Revisión', color: '#f59e0b', isCompleted: false, isReview: true },
         { id: 'done', name: 'Listo / Completado', color: '#10b981', isCompleted: true }
       ];
 
@@ -2058,9 +2059,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         let changeDesc = '';
         if (originalTask.statusId !== task.statusId) {
           const listObj = get().lists.find(l => l.id === task.listId);
-          const oldSt = listObj?.statuses.find(s => s.id === originalTask.statusId)?.name || originalTask.statusId;
-          const newSt = listObj?.statuses.find(s => s.id === task.statusId)?.name || task.statusId;
-          changeDesc = `cambió el estado de "${oldSt}" a "${newSt}"`;
+          changeDesc = statusChangeText(listObj, originalTask.statusId, task.statusId, task, get().users);
         } else if (originalTask.priority !== task.priority) {
           changeDesc = `cambió la prioridad de "${originalTask.priority}" a "${task.priority}"`;
         } else if (originalTask.title !== task.title) {
@@ -2074,6 +2073,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
             : 'quitó el nivel de esfuerzo';
         } else if (originalTask.assignees.length !== task.assignees.length) {
           changeDesc = `actualizó el equipo asignado`;
+        } else if ((originalTask.reviewers ?? []).join() !== (task.reviewers ?? []).join()) {
+          changeDesc = `actualizó los revisores`;
         } else if (originalTask.description !== task.description) {
           changeDesc = `actualizó la descripción de la tarea`;
         } else {
@@ -2129,9 +2130,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
 
       if (statusChanged) {
         const listObj = get().lists.find((l) => l.id === moved.listId);
-        const oldSt = listObj?.statuses.find((s) => s.id === moved.statusId)?.name || moved.statusId;
-        const newSt = listObj?.statuses.find((s) => s.id === statusId)?.name || statusId;
-        await logActivityAction(taskId, `cambió el estado de "${oldSt}" a "${newSt}"`);
+        await logActivityAction(taskId, statusChangeText(listObj, moved.statusId, statusId, moved, get().users));
       }
     },
 
@@ -2142,10 +2141,12 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const target = lists.find((l) => l.id === listId);
       if (!task || !target || task.listId === listId || target.statuses.length === 0) return;
       const source = lists.find((l) => l.id === task.listId);
-      const statusName = source?.statuses.find((s) => s.id === task.statusId)?.name.trim().toLowerCase();
+      const sourceStatus = source?.statuses.find((s) => s.id === task.statusId);
+      const statusName = sourceStatus?.name.trim().toLowerCase();
       const status =
         target.statuses.find((s) => s.id === task.statusId) ??
         target.statuses.find((s) => s.name.trim().toLowerCase() === statusName) ??
+        (isReviewStatus(sourceStatus) ? target.statuses.find(isReviewStatus) : undefined) ??
         target.statuses[0];
 
       const { order: _order, ...rest } = task;

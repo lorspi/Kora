@@ -9,6 +9,7 @@ import {
   Check,
   Clock,
   Confetti,
+  Eye,
   LockKey,
   SlidersHorizontal,
   UserCircleDashed,
@@ -139,12 +140,13 @@ const LIST_STEP = 5;
 
 const COLOR_DONE = 'hsl(var(--load-done))';
 const COLOR_STARTED = 'hsl(var(--bento-blue))';
+const COLOR_REVIEW = 'hsl(var(--bento-orange))';
 const COLOR_TODO = 'hsl(var(--muted-foreground))';
 
 function boxColor(item: LoadTask, by: Prefs['color']): string {
   if (by === 'priority') return PRIORITIES.find((p) => p.value === item.task.priority)?.color ?? COLOR_TODO;
   if (by === 'list') return item.list.color;
-  return item.done ? COLOR_DONE : item.started ? COLOR_STARTED : COLOR_TODO;
+  return item.done ? COLOR_DONE : item.inReview ? COLOR_REVIEW : item.started ? COLOR_STARTED : COLOR_TODO;
 }
 
 function plural(n: number, one: string, many: string): string {
@@ -164,6 +166,10 @@ function describe(item: LoadTask, nameOf: (id: string) => string): string {
   }
   if (task.dueDate) lines.push(`Fecha límite: ${task.dueDate}${item.overdue ? ' (ya pasó)' : ''}`);
   if (item.blocked) lines.push('Espera a otra tarea');
+  if (item.inReview) {
+    const authors = task.assignees.map(nameOf).filter(Boolean).join(', ');
+    lines.push(`Por revisar${authors ? `. Responsables: ${authors}` : ''}`);
+  }
   if (item.people.length > 1) lines.push(`Compartida: ${item.people.map(nameOf).join(', ')}`);
   return lines.join('\n');
 }
@@ -224,6 +230,8 @@ function TaskBox({ item, personId, users, prefs, dimmed, selected, celebrate, on
           <LockKey className="w-3 h-3 text-foreground/70" weight="bold" />
         ) : item.overdue ? (
           <Clock className="w-3 h-3 text-foreground" weight="bold" />
+        ) : item.inReview ? (
+          <Eye className="w-3 h-3 text-foreground/70" weight="bold" />
         ) : null}
       </span>
       {others.length > 0 && (
@@ -538,7 +546,7 @@ export default function TeamLoad() {
 
         {/* Towers */}
         <section aria-label="Tareas por persona" className="bg-card border border-border rounded-2xl shadow-card">
-          <Legend prefs={prefs} lists={lists.filter((l) => items.some((t) => t.list.id === l.id))} hasShared={shared.length > 0} />
+          <Legend prefs={prefs} lists={lists.filter((l) => items.some((t) => t.list.id === l.id))} hasShared={shared.length > 0} hasReview={pending.some((t) => t.inReview)} />
           {items.length === 0 && (
             <p className="px-5 pt-6 text-xs text-muted-foreground text-center">
               {all.length === 0 ? 'Todavía no hay tareas en el proyecto.' : 'No hay tareas con estos filtros.'}
@@ -729,7 +737,7 @@ function PersonColumn({ load, prefs, isMe, active, onSelect, renderBox }: Person
   );
 }
 
-function Legend({ prefs, lists, hasShared }: { prefs: Prefs; lists: { id: string; name: string; color: string }[]; hasShared: boolean }) {
+function Legend({ prefs, lists, hasShared, hasReview }: { prefs: Prefs; lists: { id: string; name: string; color: string }[]; hasShared: boolean; hasReview: boolean }) {
   const solid = (color: string) => <span className="w-3 h-3 rounded-[3px] shrink-0" style={{ backgroundColor: color }} />;
   const hollow = (color: string) => (
     <span
@@ -761,6 +769,12 @@ function Legend({ prefs, lists, hasShared }: { prefs: Prefs; lists: { id: string
         <span className="flex-1 h-[5px] bg-bento-blue" />
       </span>,
       'Compartida (color de la otra persona)',
+    ]);
+  }
+  if (hasReview) {
+    entries.push([
+      <Eye className="w-3 h-3 shrink-0" weight="bold" style={{ color: prefs.color === 'state' ? COLOR_REVIEW : undefined }} />,
+      'Por revisar',
     ]);
   }
   entries.push([<Clock className="w-3 h-3 text-foreground shrink-0" weight="bold" />, 'Fecha pasada']);
@@ -826,6 +840,7 @@ function TaskRow({ item, personId, users, selected, locked, isNext, onHover, onO
             task.taskCode,
             item.status?.name,
             task.dueDate && !done ? (item.overdue ? `Fecha pasada: ${task.dueDate}` : `Para el ${task.dueDate}`) : '',
+            item.inReview ? 'Por revisar' : '',
             item.blocked ? 'Espera a otra tarea' : '',
           ]
             .filter(Boolean)

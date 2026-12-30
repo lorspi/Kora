@@ -8,6 +8,7 @@ import { useUI } from '../lib/ui';
 import { useProjectStore, sortTasksByOrder } from '../store';
 import { Task, TaskStatus, TaskList } from '../types';
 import { EffortBadge, EFFORT_OPTIONS } from '../lib/effort';
+import { isReviewStatus } from '../lib/review';
 import CustomSelect from './CustomSelect';
 import AssigneePicker from './AssigneePicker';
 import BulkTaskDialog, { parseTaskLines } from './BulkTaskDialog';
@@ -674,7 +675,7 @@ export default function ListViews() {
                     <th className="p-3 w-28">Vencimiento</th>
                     <th className="p-3 w-28">Prioridad</th>
                     <th className="p-3 w-28">Esfuerzo</th>
-                    <th className="p-3 w-24">Asignados</th>
+                    <th className="p-3 w-32">Asignados</th>
                     <th className="p-3 w-16 text-center">Acción</th>
                   </tr>
                 </thead>
@@ -947,7 +948,11 @@ function SettingsPanel({ activeList, updateListConfig, deleteList }: {
   };
 
   const handleStatusCompletedToggle = (statusId: string) => {
-    setStatuses(prev => prev.map(s => s.id === statusId ? { ...s, isCompleted: !s.isCompleted } : s));
+    setStatuses(prev => prev.map(s => s.id === statusId ? { ...s, isCompleted: !s.isCompleted, isReview: false } : s));
+  };
+
+  const handleStatusReviewToggle = (statusId: string) => {
+    setStatuses(prev => prev.map(s => s.id === statusId ? { ...s, isReview: !isReviewStatus(s) } : s));
   };
 
   const handleRemoveStatus = (statusId: string) => {
@@ -1046,7 +1051,7 @@ function SettingsPanel({ activeList, updateListConfig, deleteList }: {
         {/* Statuses editor */}
         <div className="space-y-3 pt-3 border-t border-border">
           <label className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider block">Estados del Flujo de Trabajo</label>
-          <p className="text-[10px] text-muted-foreground -mt-1.5">Arrastra para reordenar. Las tareas nuevas se crean en el primer estado.</p>
+          <p className="text-[10px] text-muted-foreground -mt-1.5">Arrastra para reordenar. Las tareas nuevas se crean en el primer estado. En un estado de revisión, la tarea pasa a sus revisores; al salir de él, vuelve a sus responsables.</p>
           
           <div className="space-y-2">
             {statuses.map((st, index) => (
@@ -1081,17 +1086,34 @@ function SettingsPanel({ activeList, updateListConfig, deleteList }: {
                 {/* Name input */}
                 <input 
                   type="text"
-                  className="flex-1 min-w-0 bg-card border border-input rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:border-ring focus:ring-1 focus:ring-ring"
+                  className="flex-1 min-w-[60%] sm:min-w-0 bg-card border border-input rounded-lg px-2.5 py-1.5 text-xs text-foreground focus:outline-none focus:border-ring focus:ring-1 focus:ring-ring"
                   value={st.name}
                   onChange={(e) => handleStatusNameChange(st.id, e.target.value)}
                   placeholder="Nombre del estado"
                 />
                 
+                {/* Review toggle (a finished task isn't in review) */}
+                {!st.isCompleted && (
+                  <button
+                    type="button"
+                    onClick={() => handleStatusReviewToggle(st.id)}
+                    aria-pressed={isReviewStatus(st)}
+                    className={`sm:ml-0 ml-auto px-2 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider border transition-colors cursor-pointer shrink-0 ${
+                      isReviewStatus(st)
+                        ? 'bg-bento-orange-light text-bento-orange border-bento-orange/30'
+                        : 'bg-secondary text-muted-foreground border-border hover:border-bento-orange/50'
+                    }`}
+                    data-tooltip={isReviewStatus(st) ? 'En este estado, la tarea la tienen sus revisores' : 'Click para que en este estado la tarea pase a sus revisores'}
+                  >
+                    {isReviewStatus(st) ? '✓ Revisión' : 'Revisión'}
+                  </button>
+                )}
+
                 {/* Is Completed toggle */}
                 <button
                   type="button"
                   onClick={() => handleStatusCompletedToggle(st.id)}
-                  className={`sm:ml-0 ml-auto px-2 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider border transition-colors cursor-pointer shrink-0 ${
+                  className={`${st.isCompleted ? 'sm:ml-0 ml-auto' : ''} px-2 py-1 rounded-lg text-[9px] font-bold uppercase tracking-wider border transition-colors cursor-pointer shrink-0 ${
                     st.isCompleted
                       ? 'bg-bento-green-light text-bento-green border-bento-green/30'
                       : 'bg-secondary text-muted-foreground border-border hover:border-bento-green/50'
