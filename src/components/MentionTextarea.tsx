@@ -5,20 +5,20 @@
 
 /**
  * Textarea with suggestions: "@" mentions a user of the project and "[[" links a
- * document (see lib/richText for how both are stored). Used by task notes and
+ * task, document, board or database (see lib/richText for how both are stored). Used by task notes and
  * descriptions and by document comments. Behaves like a plain <textarea> otherwise
  * (same props, forwarded ref), so it drops into the existing forms.
  */
 import React, { forwardRef, useImperativeHandle, useMemo, useRef, useState } from 'react';
-import { FileText } from '@phosphor-icons/react';
 import type { DocMetadata, SystemUser } from '../types';
-import { docRefMarkdown } from '../lib/richText';
-import { splitLeadingEmoji } from '../lib/emoji';
+import { refSuggestions, type RefItem } from '../lib/refSearch';
+import { useProjectStore } from '../store';
+import { RefLabel } from './RefLabel';
 import { UserAvatar } from './UserAvatar';
 
 type Suggestion =
   | { kind: 'user'; key: string; user: SystemUser }
-  | { kind: 'doc'; key: string; doc: DocMetadata };
+  | { kind: 'ref'; key: string; ref: RefItem };
 
 interface Trigger {
   kind: 'user' | 'doc';
@@ -32,7 +32,7 @@ type Props = Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'value' | '
   onValueChange: (value: string) => void;
   /** Users that can be mentioned with "@" (omit to disable mentions). */
   users?: SystemUser[];
-  /** Documents that can be linked with "[[" (omit to disable references). */
+  /** Documents that can be linked with "[[", along with the tasks (omit to disable references). */
   docs?: DocMetadata[];
   /** Show the "@ / [[" hint under the textarea. */
   showHint?: boolean;
@@ -69,6 +69,7 @@ const MentionTextarea = forwardRef<HTMLTextAreaElement, Props>(function MentionT
 ) {
   const innerRef = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(ref, () => innerRef.current as HTMLTextAreaElement);
+  const tasks = useProjectStore((s) => s.tasks);
   const [trigger, setTrigger] = useState<Trigger | null>(null);
   const [selected, setSelected] = useState(0);
 
@@ -81,17 +82,13 @@ const MentionTextarea = forwardRef<HTMLTextAreaElement, Props>(function MentionT
         .slice(0, MAX_SUGGESTIONS)
         .map((user) => ({ kind: 'user' as const, key: user.id, user }));
     }
-    return (docs || [])
-      .filter((d) => !q || normalize(d.title).includes(q) || normalize(d.filename).includes(q))
-      .sort((a, b) => (b.editedAt ?? b.createdAt) - (a.editedAt ?? a.createdAt))
-      .slice(0, MAX_SUGGESTIONS)
-      .map((doc) => ({ kind: 'doc' as const, key: doc.id, doc }));
-  }, [trigger, users, docs]);
+    return refSuggestions(trigger.query, docs || [], tasks).map((ref) => ({ kind: 'ref' as const, key: ref.key, ref }));
+  }, [trigger, users, docs, tasks]);
 
   const open = !!trigger && suggestions.length > 0;
 
   const refresh = (el: HTMLTextAreaElement) => {
-    const t = findTrigger(el.value, el.selectionStart ?? el.value.length, !!users?.length, !!docs?.length);
+    const t = findTrigger(el.value, el.selectionStart ?? el.value.length, !!users?.length, !!docs);
     setTrigger((prev) => {
       if (!t) return null;
       if (!prev || prev.kind !== t.kind || prev.start !== t.start) setSelected(0);
@@ -103,7 +100,7 @@ const MentionTextarea = forwardRef<HTMLTextAreaElement, Props>(function MentionT
     const el = innerRef.current;
     if (!el || !trigger) return;
     const caret = el.selectionStart ?? value.length;
-    const insert = s.kind === 'user' ? `@${s.user.username} ` : `${docRefMarkdown(s.doc)} `;
+    const insert = s.kind === 'user' ? `@${s.user.username} ` : `${s.ref.markdown} `;
     const next = value.slice(0, trigger.start) + insert + value.slice(caret);
     onValueChange(next);
     setTrigger(null);
@@ -141,7 +138,7 @@ const MentionTextarea = forwardRef<HTMLTextAreaElement, Props>(function MentionT
     onKeyDown?.(e);
   };
 
-  const hint = [users?.length ? '@ para mencionar' : null, docs?.length ? '[[ para enlazar un documento' : null]
+  const hint = [users?.length ? '@ para mencionar' : null, docs ? '[[ para enlazar una tarea o un archivo' : null]
     .filter(Boolean)
     .join(' · ');
 
@@ -177,7 +174,7 @@ const MentionTextarea = forwardRef<HTMLTextAreaElement, Props>(function MentionT
           }`}
         >
           <div className="px-3 py-1 text-[9px] uppercase font-bold tracking-wider text-muted-foreground">
-            {trigger!.kind === 'user' ? 'Mencionar' : 'Enlazar documento'}
+            {trigger!.kind === 'user' ? 'Mencionar' : 'Enlazar tarea o archivo'}
           </div>
           {suggestions.map((s, i) => (
             <button
@@ -201,16 +198,7 @@ const MentionTextarea = forwardRef<HTMLTextAreaElement, Props>(function MentionT
                   <span className="truncate text-[10px] font-mono">@{s.user.username}</span>
                 </>
               ) : (
-                (() => {
-                  const { icon, label } = splitLeadingEmoji(s.doc.title || 'Sin título');
-                  return (
-                    <>
-                      {icon ? <span className="w-4 text-center shrink-0">{icon}</span> : <FileText className="w-4 h-4 shrink-0 text-bento-orange" />}
-                      <span className="truncate font-semibold text-foreground">{label}</span>
-                      {s.doc.folder && <span className="truncate text-[10px]">{s.doc.folder}</span>}
-                    </>
-                  );
-                })()
+                <RefLabel item={s.ref} />
               )}
             </button>
           ))}

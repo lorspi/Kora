@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useRef, lazy, Suspense } from 'react';
+import { docKind } from './lib/docKinds';
 import { useProjectStore } from './store';
 import ProjectBrowser from './components/ProjectBrowser';
 import ProjectOnboarding from './components/ProjectOnboarding';
@@ -11,6 +12,8 @@ import AuthScreen from './components/AuthScreen';
 import Sidebar from './components/Sidebar';
 import ListViews from './components/ListViews';
 const DocView = lazy(() => import('./components/DocView'));
+const BoardView = lazy(() => import('./components/board/BoardView'));
+const TableView = lazy(() => import('./components/database/TableView'));
 import DocumentsBrowser from './components/DocumentsBrowser';
 import MediaExplorer from './components/MediaExplorer';
 import TrashView from './components/TrashView';
@@ -64,6 +67,15 @@ function MobileHeader() {
       </div>
     </header>
   );
+}
+
+/** The editor of the open file, by its kind. Each file starts a new one. */
+function OpenFile({ docId }: { docId: string }) {
+  const doc = useProjectStore((s) => s.docs.find((d) => d.id === docId));
+  const kind = doc ? docKind(doc) : 'doc';
+  if (doc && kind === 'board') return <BoardView key={docId} doc={doc} />;
+  if (doc && kind === 'table') return <TableView key={docId} doc={doc} />;
+  return <DocView />;
 }
 
 export default function App() {
@@ -289,7 +301,7 @@ export default function App() {
               <DocumentsBrowser />
             ) : selectedDocId ? (
               <Suspense fallback={<div className="flex-1 flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div></div>}>
-                <DocView />
+                <OpenFile docId={selectedDocId} />
               </Suspense>
             ) : selectedListId ? (
               <ListViews />
@@ -368,7 +380,7 @@ export default function App() {
                   <div className="bg-card border border-border rounded-2xl p-5 shadow-card flex items-center justify-between gap-3 transition-all duration-300 hover:shadow-card-hover">
                     <div className="space-y-1.5">
                       <span className="text-[10px] bg-secondary font-bold uppercase text-muted-foreground px-2 py-0.5 rounded tracking-wide">
-                        Documentos (.md)
+                        Documentos
                       </span>
                       <h3 className="text-2xl font-bold text-foreground font-mono">{docs.length}</h3>
                     </div>

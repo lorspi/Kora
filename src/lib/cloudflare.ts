@@ -20,7 +20,7 @@
  * token an admin created. Invitations travel as a code / link (see encodeInvite).
  */
 
-import { normalizePath } from './fs';
+import { normalizePath, foldersOf } from './fs';
 import type { RecordChange, RecordStore } from './records';
 
 /**
@@ -494,6 +494,13 @@ export class CloudflareAdapter {
       if (slash > 0) dirs.add(rest.slice(0, slash));
     });
     return Array.from(dirs);
+  }
+
+  /** Every file and folder inside a folder, at any depth, with paths relative to it. */
+  async listTree(subFolder: string): Promise<{ files: string[]; dirs: string[] }> {
+    const { prefix, paths } = await this.pathsUnder(subFolder);
+    const files = paths.map((p) => p.slice(prefix.length)).filter(Boolean);
+    return { files, dirs: foldersOf(files) };
   }
 
   async fileExists(path: string): Promise<boolean> {

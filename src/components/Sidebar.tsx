@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { useUI } from '../lib/ui';
 import { useUpdateCheck } from '../hooks/useVersion';
 import { useProjectStore } from '../store';
@@ -19,7 +19,6 @@ import {
   SignOut as LogOut,
   Plus,
   Stack as Layers,
-  FileText,
   MagnifyingGlass as Search,
   Info,
   Image as ImageIcon,
@@ -28,8 +27,6 @@ import {
   CaretLeft as ChevronLeft,
   TrashSimple as TrashIcon,
   FolderOpen,
-  FolderSimple,
-  PencilSimple as Pencil,
   HardDrive,
   Cloud,
   ArrowRight,
@@ -38,8 +35,8 @@ import {
   UsersThree
 } from '@phosphor-icons/react';
 import ThemeToggle from './ThemeToggle';
-import { ContextMenu, ContextMenuItem } from './ContextMenu';
-import { useDocDrop, useDocFolderActions, DOCS_ROOT, DOCS_TRASH } from './DocumentsBrowser';
+import { useDocDrop, DOCS_TRASH } from './DocumentsBrowser';
+import { DocTree } from './DocTree';
 import { loadSavedSessions } from '../store/sessions';
 import NewProjectChooser from './NewProjectChooser';
 import { splitLeadingEmoji } from '../lib/emoji';
@@ -56,11 +53,8 @@ export default function Sidebar() {
     logoutUser,
     closeProject,
     createList,
-    docFolders,
     refreshDocFolders,
     showDocs,
-    docsFolder,
-    setShowDocs,
     showTeam,
     setShowTeam,
     selectedListId,
@@ -170,29 +164,8 @@ export default function Sidebar() {
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, [showProjectManager]);
 
-  // Doc folders (the documents themselves are in the documents view)
+  // The trash takes the documents dragged onto it
   const { dropZone, dropClass } = useDocDrop();
-  const { renameFolder, deleteFolder } = useDocFolderActions();
-  const [folderMenu, setFolderMenu] = useState<{ x: number; y: number; folder: string } | null>(null);
-  const closeFolderMenu = useCallback(() => setFolderMenu(null), []);
-  const folderCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    docs.forEach(d => {
-      if (d.folder) counts.set(d.folder, (counts.get(d.folder) ?? 0) + 1);
-    });
-    return counts;
-  }, [docs]);
-  // The folder being browsed, or the one of the open doc
-  const openDoc = selectedDocId ? docs.find(d => d.id === selectedDocId) : undefined;
-  const inDocs = showDocs || !!openDoc;
-  const activeDocsFolder = showDocs ? docsFolder : openDoc?.folder ?? null;
-
-  const buildFolderMenuItems = (folder: string): ContextMenuItem[] => [
-    { label: 'Abrir', onSelect: () => setShowDocs(true, folder) },
-    { label: 'Renombrar…', onSelect: () => renameFolder(folder) },
-    'separator',
-    { label: 'Eliminar carpeta', danger: true, onSelect: () => deleteFolder(folder) },
-  ];
 
   const LIST_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#db2777', '#06b6d4'];
 
@@ -524,90 +497,8 @@ export default function Sidebar() {
           </div>
         </div>
 
-        {/* DOCUMENTS: the documents view and its folders */}
-        <div>
-          <div className="space-y-0.5">
-            <button
-              onClick={() => setShowDocs(true, null)}
-              {...dropZone(DOCS_ROOT)}
-              className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-2 transition-colors cursor-pointer ${
-                inDocs && !activeDocsFolder
-                  ? 'bg-bento-orange-light text-bento-orange border-l-2 border-bento-orange font-bold'
-                  : 'hover:bg-accent text-muted-foreground hover:text-foreground'
-              } ${dropClass(DOCS_ROOT)}`}
-            >
-              <FileText className="w-3.5 h-3.5 shrink-0" />
-              <span className="text-xs font-semibold flex-1">Documentos</span>
-              {docs.length > 0 && (
-                <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full border bg-secondary text-muted-foreground border-border">
-                  {docs.length}
-                </span>
-              )}
-            </button>
-            {docFolders.length > 0 && (
-              <div className="ml-3 pl-1.5 border-l border-border space-y-0.5 py-0.5">
-                {docFolders.map(folder => {
-                  const active = inDocs && activeDocsFolder === folder;
-                  return (
-                    <div
-                      key={folder}
-                      {...dropZone(folder)}
-                      className={`group/folder rounded-lg transition-colors ${dropClass(folder)}`}
-                    >
-                      <button
-                        onClick={() => setShowDocs(true, folder)}
-                        onContextMenu={(e) => {
-                          e.preventDefault();
-                          setFolderMenu({ x: e.clientX, y: e.clientY, folder });
-                        }}
-                        className={`w-full text-left px-2.5 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer ${
-                          active
-                            ? 'bg-bento-orange-light text-bento-orange border-l-2 border-bento-orange font-bold'
-                            : 'hover:bg-accent text-muted-foreground hover:text-foreground'
-                        }`}
-                      >
-                        {active ? (
-                          <FolderOpen className="w-3.5 h-3.5 shrink-0 text-bento-yellow" weight="fill" />
-                        ) : (
-                          <FolderSimple className="w-3.5 h-3.5 shrink-0 text-bento-yellow" weight="fill" />
-                        )}
-                        <span className="text-xs font-semibold truncate flex-1">{folder}</span>
-                        <span
-                          className="flex items-center gap-0.5 opacity-0 group-hover/folder:opacity-100 focus-within:opacity-100 transition-opacity"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <span
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => renameFolder(folder)}
-                            className="p-0.5 rounded hover:text-foreground hover:bg-accent/50 cursor-pointer"
-                            data-tooltip="Renombrar carpeta"
-                            aria-label="Renombrar carpeta"
-                          >
-                            <Pencil className="w-3 h-3" />
-                          </span>
-                          <span
-                            role="button"
-                            tabIndex={0}
-                            onClick={() => deleteFolder(folder)}
-                            className="p-0.5 rounded hover:text-destructive hover:bg-destructive/10 cursor-pointer"
-                            data-tooltip="Eliminar carpeta"
-                            aria-label="Eliminar carpeta"
-                          >
-                            <TrashIcon className="w-3 h-3" />
-                          </span>
-                        </span>
-                        <span className="text-[9px] font-mono text-muted-foreground min-w-3 text-right">
-                          {folderCounts.get(folder) ?? 0}
-                        </span>
-                      </button>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
+        {/* DOCUMENTS: folders and files */}
+        <DocTree />
 
         {/* MEDIA EXPLORER */}
         <div>
@@ -802,9 +693,6 @@ export default function Sidebar() {
       </div>
     )}
 
-    {folderMenu && (
-      <ContextMenu x={folderMenu.x} y={folderMenu.y} items={buildFolderMenuItems(folderMenu.folder)} onClose={closeFolderMenu} />
-    )}
 
     </>
   );

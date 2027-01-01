@@ -5,16 +5,19 @@
 
 /**
  * Documents view: the folders of /docs and their documents as a grid of cards with a
- * preview, like the projects home of Nori. Folders are shown above the documents (only at
- * the root: a folder holds documents, not other folders), documents are dragged onto a
- * folder (here or in the sidebar) to move them, onto the trash to delete them or among the
- * others to arrange them, and both have context menus. The documents can also be shown as a
+ * preview, like the projects home of Nori. Besides documents there are boards and databases
+ * (see lib/docKinds), each with its own editor. Folders are shown above the files and can hold
+ * other folders; files and folders are dragged onto a folder (here or in the sidebar) to move
+ * them, files onto the trash to delete them or among the others to arrange them, and both have
+ * context menus. The documents can also be shown as a
  * list, and each one shows who is editing it right now.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   FileText,
   FilePlus,
+  PaintBrush,
+  Table,
   FolderSimple,
   FolderOpen,
   FolderSimplePlus,
@@ -37,6 +40,12 @@ import { isCloudAdapter } from '../lib/records';
 import type { DocEditor } from '../lib/docPresence';
 import { markdownToHtml } from '../lib/markdown';
 import { splitLeadingEmoji } from '../lib/emoji';
+import { DOC_KINDS, docKind, folderName, folderTrail, isInFolder, parentFolder, titleFromFilename, type DocKind } from '../lib/docKinds';
+import { databaseFromCsv, newDatabase, parseDatabase, serializeDatabase } from '../lib/database';
+import { EMPTY_BOARD, parseBoard } from '../lib/board';
+import { DocKindIcon } from './RefLabel';
+import { downloadText } from './DocFileHeader';
+import { BoardPreview, TablePreview } from './DocFilePreview';
 import { ContextMenu, ContextMenuItem } from './ContextMenu';
 import { MenuButton, MenuButtonItem } from './MenuButton';
 import { Dropdown } from './Dropdown';
@@ -50,10 +59,34 @@ export const DOCS_ROOT = '__root__';
 export const DOCS_TRASH = '__trash__';
 /** dataTransfer type that marks the drag of a doc card (not a file from the system) */
 export const DOC_DRAG_TYPE = 'application/x-kora-doc';
+const FOLDER_DRAG_TYPE = 'application/x-kora-folder';
+/** Folder being dragged: while it is over something the browser doesn't tell what is dragged. */
+let draggedFolder: string | null = null;
 
-/** Drop zones for doc cards, shared by the documents view and the sidebar */
+/** Props that let a folder be dragged onto another one */
+export const folderDrag = (folder: string) => ({
+  draggable: true,
+  onDragStart: (e: React.DragEvent) => {
+    draggedFolder = folder;
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData(FOLDER_DRAG_TYPE, folder);
+  },
+  onDragEnd: () => {
+    draggedFolder = null;
+  },
+});
+
+/** Whether the dragged folder can go there: not into itself, where it is already or the trash */
+const folderFits = (target: DocDropTarget) =>
+  !!draggedFolder &&
+  target !== DOCS_TRASH &&
+  (target === DOCS_ROOT ? parentFolder(draggedFolder) !== null : !isInFolder(target, draggedFolder) && parentFolder(draggedFolder) !== target);
+
+/** Drop zones for doc cards and folders, shared by the documents view and the sidebar */
 export function useDocDrop() {
-  const { moveDocToFolder, deleteDoc } = useProjectStore();
+  const moveDocToFolder = useProjectStore((s) => s.moveDocToFolder);
+  const moveDocFolder = useProjectStore((s) => s.moveDocFolder);
+  const deleteDoc = useProjectStore((s) => s.deleteDoc);
   const { toast } = useUI();
   const [dropTarget, setDropTarget] = useState<DocDropTarget | null>(null);
 
@@ -86,7 +119,7 @@ export function useDocDrop() {
       try {
         await moveDocToFolder(docId, folder);
         toast(
-          folder ? `"${doc.title}" se movió a "${folder}"` : `"${doc.title}" se movió a la raíz de Documentos`,
+          folder ? `"${doc.title}" se movió a "${folderName(folder)}"` : `"${doc.title}" se movió a la raíz de Documentos`,
           'success'
         );
       } catch {
@@ -96,10 +129,24 @@ export function useDocDrop() {
     [moveDocToFolder, deleteDoc, toast]
   );
 
-  /** Props that turn an element into a place where a doc card can be dropped */
+  const moveFolder = useCallback(
+    async (folder: string, target: DocDropTarget) => {
+      try {
+        const moved = await moveDocFolder(folder, target === DOCS_ROOT ? null : target);
+        if (!moved) return;
+        toast(target === DOCS_ROOT ? `"${folderName(folder)}" se movió a la raíz de Documentos` : `"${folderName(folder)}" se movió a "${folderName(target)}"`, 'success');
+      } catch (err: any) {
+        toast(err?.message || 'No se pudo mover la carpeta', 'error');
+      }
+    },
+    [moveDocFolder, toast]
+  );
+
+  /** Props that turn an element into a place where a doc card or a folder can be dropped */
   const dropZone = (target: DocDropTarget) => ({
     onDragOver: (e: React.DragEvent) => {
-      if (!e.dataTransfer.types.includes(DOC_DRAG_TYPE)) return;
+      const isFolder = e.dataTransfer.types.includes(FOLDER_DRAG_TYPE) && folderFits(target);
+      if (!isFolder && !e.dataTransfer.types.includes(DOC_DRAG_TYPE)) return;
       e.preventDefault();
       e.dataTransfer.dropEffect = 'move';
       if (dropTarget !== target) setDropTarget(target);
@@ -110,11 +157,14 @@ export function useDocDrop() {
     },
     onDrop: (e: React.DragEvent) => {
       const id = e.dataTransfer.getData(DOC_DRAG_TYPE);
-      if (!id) return;
+      const folder = e.dataTransfer.getData(FOLDER_DRAG_TYPE);
+      if (!id && !(folder && folderFits(target))) return;
       e.preventDefault();
       e.stopPropagation();
       setDropTarget(null);
-      moveDoc(id, target);
+      draggedFolder = null;
+      if (id) moveDoc(id, target);
+      else moveFolder(folder, target);
     },
   });
 
@@ -317,9 +367,6 @@ function titleFromMarkdown(content: string, filename: string): string {
   return (heading || filename.replace(/\.(md|markdown|txt)$/i, '').replace(/[-_]+/g, ' ')).slice(0, 120);
 }
 
-/** Reads Markdown files dropped or picked from the system */
-const isMarkdownFile = (file: globalThis.File) => /\.(md|markdown|txt)$/i.test(file.name);
-
 // Contents already read, so the previews don't read every file again on each render
 const previewCache = new Map<string, string>();
 const previewKey = (d: DocMetadata) => `${d.id}|${d.folder ?? ''}|${d.filename}|${docTime(d)}`;
@@ -350,11 +397,10 @@ export default function DocumentsBrowser() {
     createDoc,
     getDocContent,
     saveDocContent,
-    deleteDoc,
     scanDocuments,
-    createDocFolder,
     renameDocFolder,
     reorderDocs,
+    tasks,
   } = useProjectStore();
   const { toast, prompt } = useUI();
   const { dropZone, dropClass, dropTarget, moveDoc } = useDocDrop();
@@ -377,106 +423,66 @@ export default function DocumentsBrowser() {
     () => sortDocs(docs.filter((d) => (d.folder ?? null) === currentFolder), sort),
     [docs, currentFolder, sort]
   );
-  const folderCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    docs.forEach((d) => {
-      if (d.folder) counts.set(d.folder, (counts.get(d.folder) ?? 0) + 1);
-    });
-    return counts;
-  }, [docs]);
+  const subfolders = useMemo(() => docFolders.filter((f) => parentFolder(f) === currentFolder), [docFolders, currentFolder]);
+
+  const { createFile, createFolder, folderMenuItems, trashDoc } = useDocFolderActions();
 
   // ── Creating and importing ──────────────────────────────────────────────────
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleCreateDoc = async () => {
-    const title = (await prompt({
-      title: 'Nuevo documento',
-      placeholder: 'Título del documento',
-      defaultValue: 'Nuevo documento',
-      confirmLabel: 'Crear',
-    }))?.trim();
-    if (!title) return;
-    try {
-      await createDoc(title, `# ${title}\n\nEscribe contenido en Markdown aquí...\n`, currentFolder ?? undefined);
-    } catch {
-      toast('Error al crear el documento', 'error');
-    }
-  };
-
-  const handleCreateFolder = async () => {
-    const name = (await prompt({
-      title: 'Nueva carpeta',
-      placeholder: 'Nombre de la carpeta',
-      defaultValue: 'Nueva carpeta',
-      confirmLabel: 'Crear',
-    }))?.trim();
-    if (!name) return;
-    try {
-      await createDocFolder(name.slice(0, 60));
-      toast('Carpeta creada', 'success');
-    } catch (err: any) {
-      toast(err?.message || 'Error al crear carpeta', 'error');
-    }
-  };
-
   const importFiles = async (files: globalThis.File[]) => {
-    const markdown = files.filter(isMarkdownFile);
-    if (markdown.length === 0) {
-      toast('Solo se pueden importar archivos Markdown (.md)', 'error');
+    const folder = currentFolder ?? undefined;
+    const readers: [RegExp, (text: string, name: string) => { title: string; content: string; kind: DocKind }][] = [
+      [/\.(md|markdown|txt)$/i, (text, name) => ({ title: titleFromMarkdown(text, name), content: text, kind: 'doc' })],
+      [/\.tabla\.json$/i, (text, name) => ({ title: titleFromFilename(name), content: serializeDatabase(parseDatabase(text)), kind: 'table' })],
+      [/\.(csv|tsv)$/i, (text, name) => ({ title: titleFromFilename(name.replace(/\.\w+$/, '')), content: serializeDatabase(databaseFromCsv(text, { users, docs, tasks })), kind: 'table' })],
+      [/\.excalidraw$/i, (text, name) => {
+        parseBoard(text);
+        return { title: titleFromFilename(name), content: text, kind: 'board' };
+      }],
+    ];
+    const known = files.flatMap((file) => {
+      const reader = readers.find(([pattern]) => pattern.test(file.name))?.[1];
+      return reader ? [{ file, reader }] : [];
+    });
+    if (known.length === 0) {
+      toast('Se pueden importar archivos .md, .csv, .excalidraw y .tabla.json', 'error');
       return;
     }
     let imported = 0;
-    for (const file of markdown) {
+    for (const { file, reader } of known) {
       try {
-        const content = await file.text();
+        const { title, content, kind } = reader(await file.text(), file.name);
         // A single file opens right away, several stay in the grid
-        await createDoc(titleFromMarkdown(content, file.name), content, currentFolder ?? undefined, markdown.length === 1);
+        await createDoc(title.slice(0, 120), content, folder, known.length === 1, kind);
         imported++;
       } catch {
         toast(`No se pudo importar "${file.name}"`, 'error');
       }
     }
-    if (imported > 1) toast(`Se importaron ${imported} documentos`, 'success');
-    if (markdown.length < files.length) toast('Se omitieron los archivos que no son Markdown', 'info');
+    if (imported > 1) toast(`Se importaron ${imported} archivos`, 'success');
+    if (known.length < files.length) toast('Se omitieron los archivos de otros tipos', 'info');
   };
 
   const handleScan = async () => {
     try {
       const found = await scanDocuments();
-      toast(found > 0 ? `Se detectaron ${found} documento(s) nuevo(s)` : 'No se encontraron documentos nuevos', found > 0 ? 'success' : 'info');
+      toast(found > 0 ? `Se detectaron ${found} archivo(s) nuevo(s)` : 'No se encontraron archivos nuevos', found > 0 ? 'success' : 'info');
     } catch {
       toast('Error al escanear documentos', 'error');
     }
   };
 
+  const where = currentFolder ? `Se guarda en la carpeta "${folderName(currentFolder)}"` : null;
   const createItems: MenuButtonItem[] = [
-    {
-      label: 'Documento en blanco',
-      description: currentFolder ? `Se guarda en la carpeta "${currentFolder}"` : 'Un archivo Markdown nuevo',
-      Icon: FilePlus,
-      onSelect: handleCreateDoc,
-    },
-    {
-      label: 'Importar Markdown',
-      description: 'Uno o varios archivos .md de tu equipo',
-      Icon: DownloadSimple,
-      onSelect: () => fileInputRef.current?.click(),
-    },
-    // Folders live at the root of /docs
-    ...(!currentFolder
-      ? [
-          {
-            label: 'Carpeta',
-            description: 'Para agrupar documentos; arrastra los documentos sobre ella',
-            Icon: FolderSimplePlus,
-            separatorBefore: true,
-            onSelect: handleCreateFolder,
-          },
-        ]
-      : []),
+    { label: 'Documento', description: where ?? 'Texto con formato, en Markdown', Icon: FilePlus, onSelect: () => createFile('doc', currentFolder) },
+    { label: 'Pizarra', description: 'Dibujos, diagramas, notas e imágenes', Icon: PaintBrush, onSelect: () => createFile('board', currentFolder) },
+    { label: 'Base de datos', description: 'Una tabla con columnas de cada tipo, filtros y vistas', Icon: Table, onSelect: () => createFile('table', currentFolder) },
+    { label: 'Importar archivos', description: 'Markdown, CSV, Excalidraw o bases de datos de Kora', Icon: DownloadSimple, onSelect: () => fileInputRef.current?.click() },
+    { label: 'Carpeta', description: 'Para agrupar archivos y otras carpetas', Icon: FolderSimplePlus, separatorBefore: true, onSelect: () => createFolder(currentFolder) },
   ];
 
-  // Markdown files dragged from the system onto the window
+  // Files dragged from the system onto the window
   const [draggingFile, setDraggingFile] = useState(false);
   useEffect(() => {
     let depth = 0;
@@ -524,15 +530,6 @@ export default function DocumentsBrowser() {
   // ── Folders ─────────────────────────────────────────────────────────────────
   const [folderMenu, setFolderMenu] = useState<{ x: number; y: number; folder: string } | null>(null);
   const closeFolderMenu = useCallback(() => setFolderMenu(null), []);
-  const { renameFolder, deleteFolder } = useDocFolderActions();
-
-  const buildFolderMenuItems = (folder: string): ContextMenuItem[] => [
-    { label: 'Abrir', onSelect: () => openFolder(folder) },
-    { label: 'Renombrar…', onSelect: () => renameFolder(folder) },
-    'separator',
-    { label: 'Eliminar carpeta', danger: true, onSelect: () => deleteFolder(folder) },
-  ];
-
   // ── Document actions ────────────────────────────────────────────────────────
   const [menu, setMenu] = useState<{ x: number; y: number; doc: DocMetadata } | null>(null);
   const closeMenu = useCallback(() => setMenu(null), []);
@@ -612,11 +609,11 @@ export default function DocumentsBrowser() {
   };
 
   const handleRename = async (doc: DocMetadata) => {
-    const title = (await prompt({ title: 'Renombrar documento', defaultValue: doc.title, confirmLabel: 'Renombrar' }))?.trim();
+    const title = (await prompt({ title: 'Renombrar', defaultValue: doc.title, confirmLabel: 'Renombrar' }))?.trim();
     if (!title || title === doc.title) return;
     try {
       await saveDocContent(doc.id, title.slice(0, 120), await getDocContent(doc.id));
-      toast(`Documento renombrado a "${title}"`, 'success');
+      toast(`Renombrado a "${title}"`, 'success');
     } catch {
       toast('No se pudo renombrar el documento', 'error');
     }
@@ -624,8 +621,8 @@ export default function DocumentsBrowser() {
 
   const handleDuplicate = async (doc: DocMetadata) => {
     try {
-      const copy = await createDoc(`${doc.title} (copia)`, await getDocContent(doc.id), doc.folder, false);
-      toast(`Documento duplicado: "${copy.title}"`, 'success');
+      const copy = await createDoc(`${doc.title} (copia)`, await getDocContent(doc.id), doc.folder, false, docKind(doc));
+      toast(`Archivo duplicado: "${copy.title}"`, 'success');
     } catch {
       toast('No se pudo duplicar el documento', 'error');
     }
@@ -634,36 +631,22 @@ export default function DocumentsBrowser() {
   const handleDownload = async (doc: DocMetadata) => {
     try {
       const content = await getDocContent(doc.id);
-      const url = URL.createObjectURL(new Blob([content], { type: 'text/markdown;charset=utf-8' }));
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = doc.filename;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      toast(`Documento descargado: ${doc.filename}`, 'success');
+      downloadText(content, doc.filename, DOC_KINDS[docKind(doc)].mime);
+      toast(`Archivo descargado: ${doc.filename}`, 'success');
     } catch {
       toast('No se pudo descargar el documento', 'error');
     }
   };
 
-  const handleTrash = async (doc: DocMetadata) => {
-    try {
-      await deleteDoc(doc.id);
-      toast(`"${doc.title}" se movió a la papelera`, 'success');
-    } catch {
-      toast('No se pudo borrar el documento', 'error');
-    }
-  };
-
   const buildMenuItems = (doc: DocMetadata): ContextMenuItem[] => [
     { label: 'Abrir', onSelect: () => setSelectedDoc(doc.id) },
-    { label: 'Descargar Markdown', onSelect: () => handleDownload(doc) },
+    { label: 'Descargar', onSelect: () => handleDownload(doc) },
     'separator',
     { label: 'Renombrar…', onSelect: () => handleRename(doc) },
     { label: 'Duplicar', onSelect: () => handleDuplicate(doc) },
     ...(doc.folder ? [{ label: 'Sacar de la carpeta', onSelect: () => moveDoc(doc.id, DOCS_ROOT) } as ContextMenuItem] : []),
     'separator',
-    { label: 'Borrar', danger: true, onSelect: () => handleTrash(doc) },
+    { label: 'Borrar', danger: true, onSelect: () => trashDoc(doc) },
   ];
 
   const editorName = (doc: DocMetadata) => users.find((u) => u.id === doc.editedBy)?.name;
@@ -680,19 +663,31 @@ export default function DocumentsBrowser() {
                   onClick={() => openFolder(null)}
                   {...dropZone(DOCS_ROOT)}
                   className={`-mx-1.5 px-1.5 rounded-lg text-muted-foreground hover:text-foreground transition-colors cursor-pointer shrink-0 ${dropClass(DOCS_ROOT)}`}
-                  data-tooltip="Volver a Documentos (suelta aquí un documento para sacarlo de la carpeta)"
+                  data-tooltip="Volver a Documentos (suelta aquí un archivo o una carpeta para llevarlo a la raíz)"
                 >
                   Documentos
                 </button>
+                {folderTrail(currentFolder).slice(0, -1).map((path) => (
+                  <React.Fragment key={path}>
+                    <CaretRight className="w-4 h-4 text-muted-foreground shrink-0" weight="bold" />
+                    <button
+                      onClick={() => openFolder(path)}
+                      {...dropZone(path)}
+                      className={`-mx-1 px-1 rounded-lg min-w-8 truncate text-muted-foreground hover:text-foreground transition-colors cursor-pointer ${dropClass(path)}`}
+                    >
+                      {folderName(path)}
+                    </button>
+                  </React.Fragment>
+                ))}
                 <CaretRight className="w-4 h-4 text-muted-foreground shrink-0" weight="bold" />
                 <FolderOpen className="w-6 h-6 text-bento-yellow shrink-0" weight="fill" />
                 <FolderTitleInput
                   key={currentFolder}
-                  name={currentFolder}
+                  name={folderName(currentFolder)}
                   onRename={async (name) => {
                     try {
                       const renamed = await renameDocFolder(currentFolder, name);
-                      if (renamed) toast(`Carpeta renombrada a "${renamed}"`, 'success');
+                      if (renamed) toast(`Carpeta renombrada a "${folderName(renamed)}"`, 'success');
                     } catch (err: any) {
                       toast(err?.message || 'No se pudo renombrar la carpeta', 'error');
                     }
@@ -700,16 +695,16 @@ export default function DocumentsBrowser() {
                 />
               </h1>
               <p className="text-muted-foreground text-xs mt-1.5 leading-normal max-w-xl">
-                Los documentos que crees o importes aquí se guardan en esta carpeta (/docs/{currentFolder}). Arrastra un documento a
-                "Documentos" o a otra carpeta para moverlo.
+                Lo que crees o importes aquí se guarda en esta carpeta (/docs/{currentFolder}). Arrastra un archivo o una carpeta sobre
+                otra, o sobre la ruta de arriba, para moverlo.
               </p>
             </div>
           ) : (
             <div className="min-w-0">
               <h1 className="text-xl sm:text-2xl font-black text-foreground font-heading">Documentos</h1>
               <p className="text-muted-foreground text-xs mt-1.5 leading-normal max-w-xl">
-                Tus documentos se guardan como archivos Markdown en la carpeta /docs del proyecto. Haz clic en uno para abrirlo,
-                arrástralo entre los demás para ordenarlo, sobre una carpeta para guardarlo en ella o a la Papelera para borrarlo.
+                Documentos, pizarras y bases de datos, guardados como archivos en la carpeta /docs del proyecto. Haz clic en uno para
+                abrirlo, arrástralo entre los demás para ordenarlo, sobre una carpeta para guardarlo en ella o a la Papelera para borrarlo.
               </p>
             </div>
           )}
@@ -723,27 +718,27 @@ export default function DocumentsBrowser() {
               Icon={Plus}
               items={createItems}
               primary
-              title={currentFolder ? 'Documento en blanco o importar Markdown' : 'Documento en blanco, importar Markdown o carpeta'}
+              title="Documento, pizarra, base de datos, carpeta o importar"
             />
             <button
               onClick={handleScan}
-              data-tooltip="Busca en la carpeta /docs archivos .md agregados desde fuera de Kora"
+              data-tooltip="Busca en la carpeta /docs archivos agregados desde fuera de Kora"
               className="h-8 px-3 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap bg-card border-border text-foreground hover:bg-accent"
             >
               <ArrowClockwise className="w-4 h-4 text-bento-blue" />
-              Escanear documentos
+              Escanear archivos
             </button>
           </div>
           <p className="text-[11px] text-muted-foreground">
             {currentFolder
-              ? 'También puedes arrastrar archivos .md a cualquier parte de la ventana; se guardarán en esta carpeta.'
-              : 'También puedes arrastrar archivos .md a cualquier parte de la ventana para importarlos.'}
+              ? 'También puedes arrastrar archivos .md, .csv o .excalidraw a cualquier parte de la ventana; se guardarán en esta carpeta.'
+              : 'También puedes arrastrar archivos .md, .csv o .excalidraw a cualquier parte de la ventana para importarlos.'}
           </p>
           <input
             type="file"
             ref={fileInputRef}
             multiple
-            accept=".md,.markdown,.txt,text/markdown"
+            accept=".md,.markdown,.txt,.csv,.tsv,.json,.excalidraw"
             className="hidden"
             onChange={(e) => {
               const files = Array.from(e.target.files ?? []);
@@ -753,20 +748,21 @@ export default function DocumentsBrowser() {
           />
         </section>
 
-        {/* Folders (only at the root) */}
-        {!currentFolder && docFolders.length > 0 && (
+        {/* Folders */}
+        {subfolders.length > 0 && (
           <section className="space-y-3">
             <h2 className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-              Carpetas <span className="font-mono">({docFolders.length})</span>
+              Carpetas <span className="font-mono">({subfolders.length})</span>
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {docFolders.map((folder) => (
+              {subfolders.map((folder) => (
                 <FolderCard
                   key={folder}
                   folder={folder}
-                  count={folderCounts.get(folder) ?? 0}
-                  dropProps={dropZone(folder)}
-                  isDropTarget={!!draggedId && dropTarget === folder}
+                  files={docs.filter((d) => isInFolder(d.folder, folder)).length}
+                  folders={docFolders.filter((f) => f !== folder && isInFolder(f, folder)).length}
+                  dropProps={{ ...folderDrag(folder), ...dropZone(folder) }}
+                  isDropTarget={dropTarget === folder}
                   onOpen={() => openFolder(folder)}
                   onOpenMenu={(x, y) => setFolderMenu({ x, y, folder })}
                 />
@@ -779,7 +775,7 @@ export default function DocumentsBrowser() {
         <section className="space-y-3 pb-4">
           <div className="flex items-center justify-between gap-3">
             <h2 className="text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-              {currentFolder ? 'Documentos en esta carpeta' : 'Mis documentos'} <span className="font-mono">({visibleDocs.length})</span>
+              {currentFolder ? 'Archivos en esta carpeta' : 'Mis archivos'} <span className="font-mono">({visibleDocs.length})</span>
             </h2>
             <div className="flex items-center gap-2">
               {visibleDocs.length > 1 && (
@@ -820,23 +816,25 @@ export default function DocumentsBrowser() {
               )}
             </div>
           </div>
-          {visibleDocs.length === 0 ? (
+          {visibleDocs.length === 0 && subfolders.length > 0 ? (
+            <p className="text-xs text-muted-foreground py-4">Aquí solo hay carpetas.</p>
+          ) : visibleDocs.length === 0 ? (
             <div className="text-center py-16 px-6 border border-dashed border-border rounded-2xl">
               {currentFolder ? (
                 <>
                   <FolderOpen className="w-12 h-12 mx-auto mb-3 text-bento-yellow opacity-40" />
                   <p className="text-sm font-semibold text-foreground">Carpeta vacía</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Crea o importa un documento aquí, o arrastra uno desde Documentos hasta esta carpeta en la barra lateral.
+                    Crea o importa un archivo o una carpeta aquí, o arrástralos hasta esta carpeta en la barra lateral.
                   </p>
                 </>
               ) : (
                 <>
                   <FileText className="w-12 h-12 mx-auto mb-3 text-muted-foreground opacity-30" />
                   <p className="text-sm font-semibold text-foreground">
-                    {docs.length > 0 ? 'No hay documentos fuera de las carpetas' : 'Aún no tienes documentos'}
+                    Aún no tienes documentos
                   </p>
-                  <p className="text-xs text-muted-foreground mt-1">Crea uno nuevo o importa un archivo Markdown para empezar.</p>
+                  <p className="text-xs text-muted-foreground mt-1">Crea un documento, una pizarra o una base de datos, o importa un archivo para empezar.</p>
                 </>
               )}
             </div>
@@ -886,8 +884,8 @@ export default function DocumentsBrowser() {
             <p className="text-base font-bold text-foreground font-heading">Suelta los archivos para importarlos</p>
             <p className="text-xs text-muted-foreground">
               {currentFolder
-                ? `Archivos Markdown (.md) · se crearán documentos nuevos en la carpeta "${currentFolder}"`
-                : 'Archivos Markdown (.md) · se crearán documentos nuevos'}
+                ? `Markdown, CSV, Excalidraw o bases de datos · se guardarán en la carpeta "${folderName(currentFolder)}"`
+                : 'Markdown, CSV, Excalidraw o bases de datos'}
             </p>
           </div>
         </div>
@@ -895,7 +893,7 @@ export default function DocumentsBrowser() {
 
       {menu && <ContextMenu x={menu.x} y={menu.y} items={buildMenuItems(menu.doc)} onClose={closeMenu} />}
       {folderMenu && (
-        <ContextMenu x={folderMenu.x} y={folderMenu.y} items={buildFolderMenuItems(folderMenu.folder)} onClose={closeFolderMenu} />
+        <ContextMenu x={folderMenu.x} y={folderMenu.y} items={folderMenuItems(folderMenu.folder)} onClose={closeFolderMenu} />
       )}
     </div>
   );
@@ -904,43 +902,100 @@ export default function DocumentsBrowser() {
 // ─── Folder actions (documents view and sidebar) ──────────────────────────────
 
 export function useDocFolderActions() {
-  const { docs, renameDocFolder, deleteDocFolder } = useProjectStore();
+  const docs = useProjectStore((s) => s.docs);
+  const docFolders = useProjectStore((s) => s.docFolders);
+  const { createDoc, deleteDoc, createDocFolder, renameDocFolder, deleteDocFolder, setShowDocs } = useProjectStore.getState();
   const { toast, confirm, prompt } = useUI();
 
+  const createFile = async (kind: DocKind, folder: string | null) => {
+    const { label, newTitle } = DOC_KINDS[kind];
+    const title = (await prompt({ title: newTitle, placeholder: 'Título', defaultValue: newTitle, confirmLabel: 'Crear' }))?.trim().slice(0, 120);
+    if (!title) return;
+    const content = kind === 'board' ? EMPTY_BOARD : kind === 'table' ? serializeDatabase(newDatabase()) : `# ${title}\n\nEscribe contenido en Markdown aquí...\n`;
+    try {
+      await createDoc(title, content, folder ?? undefined, true, kind);
+    } catch {
+      toast(`No se pudo crear: ${label.toLowerCase()}`, 'error');
+    }
+  };
+
+  const createFolder = async (parent: string | null) => {
+    const name = (await prompt({
+      title: parent ? `Nueva carpeta en "${folderName(parent)}"` : 'Nueva carpeta',
+      placeholder: 'Nombre de la carpeta',
+      defaultValue: 'Nueva carpeta',
+      confirmLabel: 'Crear',
+    }))?.trim();
+    if (!name) return;
+    try {
+      await createDocFolder(name.slice(0, 60), parent);
+      toast('Carpeta creada', 'success');
+    } catch (err: any) {
+      toast(err?.message || 'Error al crear carpeta', 'error');
+    }
+  };
+
   const renameFolder = async (folder: string) => {
-    const name = (await prompt({ title: 'Renombrar carpeta', defaultValue: folder, confirmLabel: 'Renombrar' }))?.trim();
-    if (!name || name === folder) return;
+    const current = folderName(folder);
+    const name = (await prompt({ title: 'Renombrar carpeta', defaultValue: current, confirmLabel: 'Renombrar' }))?.trim();
+    if (!name || name === current) return;
     try {
       const renamed = await renameDocFolder(folder, name.slice(0, 60));
-      if (renamed) toast(`Carpeta renombrada a "${renamed}"`, 'success');
+      if (!renamed) return;
+      toast(`Carpeta renombrada a "${folderName(renamed)}"`, 'success');
     } catch (err: any) {
       toast(err?.message || 'No se pudo renombrar la carpeta', 'error');
     }
   };
 
   const deleteFolder = async (folder: string) => {
-    const count = docs.filter((d) => d.folder === folder).length;
+    const parent = parentFolder(folder);
+    const name = folderName(folder);
+    const empty = !docs.some((d) => isInFolder(d.folder, folder)) && !docFolders.some((f) => f !== folder && isInFolder(f, folder));
+    const destination = parent ? `a la carpeta "${folderName(parent)}"` : 'a la raíz de Documentos';
     const ok = await confirm({
       title: 'Eliminar carpeta',
-      message:
-        count === 0
-          ? `¿Eliminar la carpeta "${folder}"? Está vacía.`
-          : count === 1
-            ? `¿Eliminar la carpeta "${folder}"? El documento que contiene pasará a la raíz de Documentos; no se borra ningún documento.`
-            : `¿Eliminar la carpeta "${folder}"? Los ${count} documentos que contiene pasarán a la raíz de Documentos; no se borra ningún documento.`,
+      message: empty
+        ? `¿Eliminar la carpeta "${name}"? Está vacía.`
+        : `¿Eliminar la carpeta "${name}"? Lo que contiene pasará ${destination}; no se borra ningún archivo.`,
       confirmLabel: 'Eliminar carpeta',
       variant: 'danger',
     });
     if (ok !== true) return;
     try {
       await deleteDocFolder(folder);
-      toast(`Carpeta "${folder}" eliminada`, 'success');
-    } catch {
-      toast('No se pudo eliminar la carpeta', 'error');
+      toast(`Carpeta "${name}" eliminada`, 'success');
+    } catch (err: any) {
+      toast(err?.message || 'No se pudo eliminar la carpeta', 'error');
     }
   };
 
-  return { renameFolder, deleteFolder };
+  const trashDoc = async (doc: DocMetadata) => {
+    try {
+      await deleteDoc(doc.id);
+      toast(`"${doc.title}" se movió a la papelera`, 'success');
+    } catch {
+      toast('No se pudo borrar el archivo', 'error');
+    }
+  };
+
+  const createItems = (folder: string | null): ContextMenuItem[] => [
+    { label: 'Nuevo documento…', onSelect: () => createFile('doc', folder) },
+    { label: 'Nueva pizarra…', onSelect: () => createFile('board', folder) },
+    { label: 'Nueva base de datos…', onSelect: () => createFile('table', folder) },
+    { label: 'Nueva carpeta…', onSelect: () => createFolder(folder) },
+  ];
+
+  const folderMenuItems = (folder: string): ContextMenuItem[] => [
+    { label: 'Abrir', onSelect: () => setShowDocs(true, folder) },
+    'separator',
+    ...createItems(folder),
+    'separator',
+    { label: 'Renombrar…', onSelect: () => renameFolder(folder) },
+    { label: 'Eliminar carpeta', danger: true, onSelect: () => deleteFolder(folder) },
+  ];
+
+  return { createFile, createFolder, createItems, folderMenuItems, trashDoc };
 }
 
 // ─── Document card ────────────────────────────────────────────────────────────
@@ -989,7 +1044,10 @@ function DocCard({ doc, editor, editingNow, loadContent, dragProps, dragging, dr
       <DocThumbnail doc={doc} loadContent={loadContent} />
       <div className="p-3 flex items-start gap-2">
         <div className="min-w-0 flex-1">
-          <h3 className="font-semibold text-foreground text-sm truncate font-heading">{doc.title}</h3>
+          <h3 className="font-semibold text-foreground text-sm font-heading flex items-center gap-1.5">
+            {docKind(doc) !== 'doc' && <DocKindIcon kind={docKind(doc)} />}
+            <span className="truncate">{doc.title}</span>
+          </h3>
           <p className="text-[11px] text-muted-foreground mt-0.5 truncate">
             Editado {formatRelative(docTime(doc))}
             {editor ? ` · ${editor}` : ''}
@@ -1049,7 +1107,7 @@ function DocRow({ doc, editor, editingNow, dragProps, dragging, dropSide, onOpen
           {icon}
         </span>
       ) : (
-        <FileText className="w-5 h-5 shrink-0 text-bento-orange" />
+        <DocKindIcon kind={docKind(doc)} className="w-5 h-5" />
       )}
       <div className="min-w-0 flex-1">
         <h3 className="font-semibold text-foreground text-sm truncate font-heading">{label}</h3>
@@ -1073,7 +1131,7 @@ function DocRow({ doc, editor, editingNow, dragProps, dragging, dropSide, onOpen
   );
 }
 
-/** First lines of the document, drawn as a small page */
+/** First lines of the document, drawn as a small page; or a small drawing of the board or table */
 function DocThumbnail({ doc, loadContent }: { doc: DocMetadata; loadContent: (docId: string) => Promise<string> }) {
   const key = previewKey(doc);
   const [content, setContent] = useState<string | null>(() => previewCache.get(key) ?? null);
@@ -1099,7 +1157,8 @@ function DocThumbnail({ doc, loadContent }: { doc: DocMetadata; loadContent: (do
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
 
-  const html = useMemo(() => (content ? previewHtml(content) : ''), [content]);
+  const kind = docKind(doc);
+  const html = useMemo(() => (content && kind === 'doc' ? previewHtml(content) : ''), [content, kind]);
 
   return (
     <div className="relative aspect-video border-b border-border bg-secondary rounded-t-2xl overflow-hidden" aria-hidden="true">
@@ -1111,6 +1170,10 @@ function DocThumbnail({ doc, loadContent }: { doc: DocMetadata; loadContent: (do
             <div className="h-1.5 w-5/6 rounded bg-muted" />
             <div className="h-1.5 w-4/6 rounded bg-muted" />
           </div>
+        ) : kind === 'table' ? (
+          <TablePreview content={content} />
+        ) : kind === 'board' ? (
+          <BoardPreview content={content} />
         ) : html ? (
           <div
             className="w-[200%] origin-top-left scale-50 px-6 pt-1 pb-4 pointer-events-none [&_h1]:mt-2"
@@ -1174,14 +1237,16 @@ function FolderTitleInput({ name, onRename }: { name: string; onRename: (name: s
 
 interface FolderCardProps {
   folder: string;
-  count: number;
-  dropProps: React.HTMLAttributes<HTMLDivElement>;
+  /** What it holds, at any depth */
+  files: number;
+  folders: number;
+  dropProps: React.HTMLAttributes<HTMLDivElement> & { draggable: boolean };
   isDropTarget: boolean;
   onOpen: () => void;
   onOpenMenu: (x: number, y: number) => void;
 }
 
-function FolderCard({ folder, count, dropProps, isDropTarget, onOpen, onOpenMenu }: FolderCardProps) {
+function FolderCard({ folder, files, folders, dropProps, isDropTarget, onOpen, onOpenMenu }: FolderCardProps) {
   return (
     <div
       {...dropProps}
@@ -1207,10 +1272,10 @@ function FolderCard({ folder, count, dropProps, isDropTarget, onOpen, onOpenMenu
         <FolderSimple className="w-6 h-6 shrink-0 text-bento-yellow" weight="fill" />
       )}
       <div className="min-w-0 flex-1">
-        <h3 className="font-semibold text-foreground text-sm truncate font-heading">{folder}</h3>
+        <h3 className="font-semibold text-foreground text-sm truncate font-heading">{folderName(folder)}</h3>
         <p className="text-[11px] text-muted-foreground truncate flex items-center gap-1">
           <File className="w-3 h-3 shrink-0" />
-          {count === 0 ? 'Vacía' : count === 1 ? '1 documento' : `${count} documentos`}
+          {[files && `${files} ${files === 1 ? 'archivo' : 'archivos'}`, folders && `${folders} ${folders === 1 ? 'carpeta' : 'carpetas'}`].filter(Boolean).join(' · ') || 'Vacía'}
         </p>
       </div>
       <button

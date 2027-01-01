@@ -30,6 +30,10 @@ import type { CloudflareAdapter, CloudflareLink, CloudflareInvite } from '../lib
 import { saveCloudflareLinkForProject, loadCloudflareLinkForProject, deleteCloudflareLinkForProject } from '../lib/cloudflareConfigStore';
 import { hashPassword } from '../lib/crypto';
 import { isReviewStatus, statusChangeText } from '../lib/review';
+import {
+  DOC_KINDS, docKind, docPath, folderName, isInFolder, isSystemFolder, joinFolder, kindOfFilename, parentFolder,
+  sanitizeFolderName, slugForTitle, stripDocExt, titleFromFilename, uniqueFilename, type DocKind,
+} from '../lib/docKinds';
 import { buildSampleProject, SAMPLE_MEDIA } from './sampleProject';
 
 /**
@@ -135,23 +139,27 @@ interface ProjectState {
   deleteSubtask: (taskId: string, subtaskId: string) => Promise<void>;
   
   // Markdown Documents
-  /** Creates a doc (opened right away unless `open` is false) */
-  createDoc: (title: string, content: string, folder?: string, open?: boolean) => Promise<DocMetadata>;
+  /** Creates a doc, board or database (opened right away unless `open` is false) */
+  createDoc: (title: string, content: string, folder?: string, open?: boolean, kind?: DocKind) => Promise<DocMetadata>;
   getDocContent: (docId: string) => Promise<string>;
   saveDocContent: (docId: string, title: string, content: string) => Promise<void>;
   deleteDoc: (docId: string) => Promise<void>;
   scanDocuments: () => Promise<number>;
-  createDocFolder: (folderName: string) => Promise<void>;
+  /** Creates a folder inside `parent` (the root of /docs if omitted) and returns its path */
+  createDocFolder: (folderName: string, parent?: string | null) => Promise<string>;
+  /** Moves a folder, with everything in it, inside another one (null: the root). Returns its new path */
+  moveDocFolder: (folder: string, parent: string | null) => Promise<string | void>;
   moveDocToFolder: (docId: string, folder: string | null) => Promise<void>;
   /** Stores the manual order of the docs of a folder (or of the root), in the given order */
   reorderDocs: (ids: string[]) => Promise<void>;
   getDocFolders: () => Promise<string[]>;
-  /** Doc folders (subfolders of /docs), shared by the sidebar and the documents view */
+  /** Doc folders at any depth, as paths relative to /docs ("Clientes/2026") */
   docFolders: string[];
   refreshDocFolders: () => Promise<void>;
-  /** Returns the folder's new (sanitized) name */
+  /** Renames a folder in place (`newName` is only its name). Returns its new path */
   renameDocFolder: (oldName: string, newName: string) => Promise<string | void>;
-  deleteDocFolder: (folderName: string) => Promise<void>;
+  /** Deletes a folder; what it holds moves to the folder it was in */
+  deleteDocFolder: (folder: string) => Promise<void>;
   renameDocFile: (docId: string, newFilename: string) => Promise<void>;
   
   // Lock mechanism
@@ -698,6 +706,79 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     return run;
   };
 
+  /** Throws if there is already a doc folder with that path (Windows and macOS ignore the case). */
+  const assertFolderFree = async (folder: string) => {
+    const taken = (await get().getDocFolders()).some((f) => f.toLowerCase() === folder.toLowerCase());
+    if (taken) throw new Error(`Ya existe una carpeta llamada "${folderName(folder)}" en ese lugar`);
+  };
+
+  /**
+   * Move everything inside a doc folder to another path of /docs (null: the root), subfolders
+   * and files Kora doesn't know included. All of it is copied before anything is deleted, so
+   * a failure halfway leaves the original folder untouched.
+   */
+  const relocateFolder = async (from: string, to: string | null) => {
+    const { adapter } = get();
+    if (!adapter) return;
+    const tree = await adapter.listTree('/docs');
+    const inside = `${from}/`;
+    const files = tree.files.filter((f) => f.startsWith(inside));
+    const taken = new Set(tree.files.filter((f) => !f.startsWith(inside)).map((f) => f.toLowerCase()));
+    const folders = new Set(tree.dirs.filter((d) => !isInFolder(d, from)).map((d) => d.toLowerCase()));
+
+    // Empty subfolders need a placeholder to exist in their new place
+    const moves = files.map((f) => ({ source: f as string | null, target: joinFolder(to, f.slice(inside.length)) }));
+    tree.dirs
+      .filter((d) => isInFolder(d, from) && !files.some((f) => f.startsWith(`${d}/`)))
+      .forEach((d) => {
+        const rest = d.slice(inside.length);
+        if (rest || to) moves.push({ source: null, target: `${joinFolder(to, rest) || to}/.folder` });
+      });
+
+    const moved = new Map<string, string>();
+    for (const { source, target } of moves) {
+      const slash = target.lastIndexOf('/');
+      const dir = target.slice(0, slash + 1);
+      const name = target.slice(slash + 1);
+      // The placeholder of the deleted folder itself isn't needed in its parent
+      if (name === '.folder' && (!dir || folders.has(dir.slice(0, -1).toLowerCase()))) continue;
+      if (source === null) {
+        await adapter.writeTextFile(`/docs/${target}`, '');
+        continue;
+      }
+      const ext = kindOfFilename(name) ? DOC_KINDS[kindOfFilename(name)!].ext : /\.[^.]+$/.exec(name)?.[0] ?? '';
+      let final = target;
+      for (let i = 1; taken.has(final.toLowerCase()); i++) final = `${dir}${name.slice(0, name.length - ext.length)}-${i}${ext}`;
+      taken.add(final.toLowerCase());
+      if (kindOfFilename(name) || name === '.folder') {
+        await adapter.writeTextFile(`/docs/${final}`, await adapter.readTextFile(`/docs/${source}`));
+      } else {
+        await adapter.writeBinaryFile(`/docs/${final}`, await adapter.readBinaryFile(`/docs/${source}`));
+      }
+      moved.set(`/docs/${source}`, final);
+    }
+
+    const updatedDocs = get().docs.map((d) => {
+      const final = moved.get(docPath(d));
+      if (final === undefined) {
+        // In the catalog but not on disk: it follows its folder anyway
+        if (!isInFolder(d.folder, from)) return d;
+        return { ...d, folder: joinFolder(to, d.folder!.slice(inside.length)) || undefined };
+      }
+      const slash = final.lastIndexOf('/');
+      return { ...d, folder: slash > 0 ? final.slice(0, slash) : undefined, filename: final.slice(slash + 1) };
+    });
+    await adapter.writeTextFile('/docs/info.json', JSON.stringify(updatedDocs, null, 2));
+    await adapter.deleteDirectory(`/docs/${from}`);
+
+    const open = get().docsFolder;
+    set({
+      docs: updatedDocs,
+      ...(isInFolder(open, from) ? { docsFolder: joinFolder(to, open!.slice(inside.length)) || null } : {}),
+    });
+    await get().refreshDocFolders();
+  };
+
   // Write a single project activity note
   const logActivityAction = async (taskId: string, action: string, commentText?: string, attachments?: string[]) => {
     const { adapter, activeUser } = get();
@@ -1241,8 +1322,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       await adapter.writeTextFile('/users/users.json', JSON.stringify(sample.users, null, 2));
       await adapter.writeTextFile('/docs/info.json', JSON.stringify(sample.docs, null, 2));
       for (const doc of sample.docs) {
-        const docPath = doc.folder ? `/docs/${doc.folder}/${doc.filename}` : `/docs/${doc.filename}`;
-        await adapter.writeTextFile(docPath, sample.docContents[doc.id]);
+        await adapter.writeTextFile(docPath(doc), sample.docContents[doc.id]);
       }
       await adapter.writeTextFile('/activity/locks.json', JSON.stringify({}, null, 2));
       await adapter.writeTextFile('/activity/logs.json', JSON.stringify(sample.logs, null, 2));
@@ -1496,7 +1576,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
         const entries = Object.values(zip.files).filter(e => !e.dir);
         for (const entry of entries) {
           const path = '/' + entry.name.replace(/^\/+/, '');
-          const isText = /\.(json|md|txt|markdown)$/i.test(path);
+          const isText = /(\.(json|md|txt|markdown|excalidraw)|\/\.folder)$/i.test(path);
           if (isText) {
             const content = await entry.async('string');
             await adapter.writeTextFile(path, content);
@@ -2274,33 +2354,16 @@ export const useProjectStore = create<ProjectState>((set, get) => {
     },
 
     // Documents (Docs in Markdown format)
-    createDoc: async (title, content, folder, open = true) => {
+    createDoc: async (title, content, folder, open = true, kind = 'doc') => {
       const { adapter, docs, activeUser } = get();
       if (!adapter) throw new Error('No open folder');
 
       const docId = crypto.randomUUID();
-      
-      // Sanitize title to make it a valid filename
-      let baseFilename = title.trim()
-        .replace(/[<>:"/\\|?*]/g, '_')  // Replace invalid file chars with underscores
-        .toLowerCase()
-        .replace(/\s+/g, '-')          // Replace spaces with dashes
-        .replace(/-+/g, '-')           // Replace multiple dashes with single dash
-        .replace(/^-+|-+$/g, '');      // Remove leading/trailing dashes
-      
-      if (!baseFilename) {
-        baseFilename = 'untitled';
-      }
-      
-      // Check if filename already exists, append number if necessary
-      let filename = `${baseFilename}.md`;
-      let counter = 1;
-      const existingFilenames = new Set(docs.filter(d => d.folder === (folder || undefined)).map(d => d.filename));
-      
-      while (existingFilenames.has(filename)) {
-        filename = `${baseFilename}-${counter}.md`;
-        counter++;
-      }
+      const filename = uniqueFilename(
+        slugForTitle(title),
+        DOC_KINDS[kind].ext,
+        docs.filter(d => (d.folder || undefined) === (folder || undefined)).map(d => d.filename)
+      );
 
       const newDocMeta: DocMetadata = {
         id: docId,
@@ -2315,8 +2378,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const updatedDocs = [...docs, newDocMeta];
 
       // Save document md raw content in the appropriate folder
-      const docPath = folder ? `/docs/${folder}/${filename}` : `/docs/${filename}`;
-      await adapter.writeTextFile(docPath, content);
+      await adapter.writeTextFile(docPath(newDocMeta), content);
       
       // Save doc index file info
       await adapter.writeTextFile('/docs/info.json', JSON.stringify(updatedDocs, null, 2));
@@ -2333,8 +2395,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       if (!doc) return '';
 
       try {
-        const docPath = doc.folder ? `/docs/${doc.folder}/${doc.filename}` : `/docs/${doc.filename}`;
-        return await adapter.readTextFile(docPath);
+        return await adapter.readTextFile(docPath(doc));
       } catch (err) {
         console.warn('Doc physical file missing, initializing empty template', err);
         return '';
@@ -2348,29 +2409,12 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const oldDoc = docs.find(d => d.id === docId);
       if (!oldDoc) return;
 
-      // Sanitize new title to get new filename
-      let baseFilename = title.trim()
-        .replace(/[<>:"/\\|?*]/g, '_')
-        .toLowerCase()
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      
-      if (!baseFilename) {
-        baseFilename = 'untitled';
-      }
-
-      // Check for existing filenames (within the same folder)
-      let newFilename = `${baseFilename}.md`;
-      let counter = 1;
-      const existingFilenames = new Set(
+      // The file is named after the title (within the same folder), with the extension of its kind
+      const newFilename = uniqueFilename(
+        slugForTitle(title),
+        DOC_KINDS[docKind(oldDoc)].ext,
         docs.filter(d => d.id !== docId && d.folder === oldDoc.folder).map(d => d.filename)
       );
-      
-      while (existingFilenames.has(newFilename)) {
-        newFilename = `${baseFilename}-${counter}.md`;
-        counter++;
-      }
 
       const folderPrefix = oldDoc.folder ? `/docs/${oldDoc.folder}` : '/docs';
 
@@ -2420,12 +2464,12 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const doc = docs.find(d => d.id === docId);
       if (!doc) return;
 
-      const docPath = doc.folder ? `/docs/${doc.folder}/${doc.filename}` : `/docs/${doc.filename}`;
+      const path = docPath(doc);
 
       // Read doc content before deleting so we can restore it later
       let docContent = '';
       try {
-        docContent = await adapter.readTextFile(docPath);
+        docContent = await adapter.readTextFile(path);
       } catch (e) {
         // File might not exist, that's ok
       }
@@ -2433,7 +2477,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const updatedDocs = docs.filter(d => d.id !== docId);
 
       // Remove markdown file
-      await adapter.deleteFile(docPath);
+      await adapter.deleteFile(path);
       
       // Re-save index Catalog
       await adapter.writeTextFile('/docs/info.json', JSON.stringify(updatedDocs, null, 2));
@@ -2483,71 +2527,32 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       let removedDocCount = 0;
 
       try {
-        // Build a set of existing files (folder + filename combo)
-        const existingFiles = new Set(docs.map(d => `${d.folder || ''}/${d.filename}`));
-
-        // Collect all actual files on disk
+        // Files of the kinds Kora opens, at any depth
+        const existingFiles = new Set(docs.map(docPath));
         const actualFiles = new Set<string>();
-
-        // Scan root /docs/ folder
-        const docFilenames = await adapter.listFiles('/docs');
-        
-        for (const filename of docFilenames) {
-          if (filename === 'info.json' || !filename.endsWith('.md')) continue;
-          actualFiles.add(`/${filename}`);
-          if (existingFiles.has(`/${filename}`)) continue;
-          
-          const docId = crypto.randomUUID();
-          const title = filename.replace(/\.md$/i, '').replace(/[-_]/g, ' ');
-          
-          const newDocMeta: DocMetadata = {
-            id: docId,
-            title,
+        const { files } = await adapter.listTree('/docs');
+        for (const file of files) {
+          const slash = file.lastIndexOf('/');
+          const filename = file.slice(slash + 1);
+          const folder = slash > 0 ? file.slice(0, slash) : undefined;
+          if (!kindOfFilename(filename) || (folder && isSystemFolder(folder))) continue;
+          const path = docPath({ folder, filename });
+          actualFiles.add(path);
+          if (existingFiles.has(path)) continue;
+          docs.push({
+            id: crypto.randomUUID(),
+            title: titleFromFilename(filename),
             filename,
+            ...(folder ? { folder } : {}),
             editedBy: activeUser?.id,
             editedAt: Date.now(),
             createdAt: Date.now()
-          };
-          
-          docs.push(newDocMeta);
+          });
           newDocCount++;
         }
 
-        // Scan subdirectories
-        const subDirs = await adapter.listDirectories('/docs');
-        for (const dirName of subDirs) {
-          // Skip hidden/system folders
-          if (dirName.startsWith('.') || dirName === 'media') continue;
-          
-          const filesInDir = await adapter.listFiles(`/docs/${dirName}`);
-          for (const filename of filesInDir) {
-            if (!filename.endsWith('.md')) continue;
-            actualFiles.add(`${dirName}/${filename}`);
-            if (existingFiles.has(`${dirName}/${filename}`)) continue;
-            
-            const docId = crypto.randomUUID();
-            const title = filename.replace(/\.md$/i, '').replace(/[-_]/g, ' ');
-            
-            const newDocMeta: DocMetadata = {
-              id: docId,
-              title,
-              filename,
-              folder: dirName,
-              editedBy: activeUser?.id,
-              editedAt: Date.now(),
-              createdAt: Date.now()
-            };
-            
-            docs.push(newDocMeta);
-            newDocCount++;
-          }
-        }
-
         // Remove docs from catalog that no longer exist on disk
-        const filteredDocs = docs.filter(d => {
-          const key = `${d.folder || ''}/${d.filename}`;
-          return actualFiles.has(key);
-        });
+        const filteredDocs = docs.filter(d => actualFiles.has(docPath(d)));
         removedDocCount = docs.length - filteredDocs.length;
         
         // Save updated catalog
@@ -2564,25 +2569,29 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       }
     },
 
-    createDocFolder: async (folderName) => {
+    createDocFolder: async (name, parent = null) => {
       const { adapter } = get();
       if (!adapter) throw new Error('No open folder');
-      
-      // Sanitize folder name
-      const sanitized = folderName.trim()
-        .replace(/[<>:"/\\|?*]/g, '_')
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      
+
+      const sanitized = sanitizeFolderName(name);
       if (!sanitized) throw new Error('Nombre de carpeta no válido');
-      if ((await get().getDocFolders()).includes(sanitized)) throw new Error(`Ya existe una carpeta llamada "${sanitized}"`);
-      
-      // Create the folder by writing a placeholder (FSA API creates dirs on path traversal)
-      // We write and immediately delete a temp file to ensure the directory is created
-      const tempPath = `/docs/${sanitized}/.folder`;
-      await adapter.writeTextFile(tempPath, '');
+      const folder = joinFolder(parent, sanitized);
+      if (isSystemFolder(folder)) throw new Error('Nombre de carpeta no válido');
+      await assertFolderFree(folder);
+
+      // A placeholder creates the folder, and keeps it while it is empty (the cloud only has files)
+      await adapter.writeTextFile(`/docs/${folder}/.folder`, '');
       await get().refreshDocFolders();
+      return folder;
+    },
+
+    moveDocFolder: async (folder, parent) => {
+      if (parentFolder(folder) === parent) return;
+      if (isInFolder(parent, folder)) throw new Error('Una carpeta no se puede mover dentro de sí misma');
+      const target = joinFolder(parent, folderName(folder));
+      await assertFolderFree(target);
+      await relocateFolder(folder, target);
+      return target;
     },
 
     moveDocToFolder: async (docId, folder) => {
@@ -2595,20 +2604,11 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       // Don't move if already in same folder
       if ((doc.folder || null) === folder) return;
 
-      // Check for filename collision in target folder
-      const docsInTarget = docs.filter(d => d.id !== docId && (d.folder || null) === folder);
-      const existingFilenames = new Set(docsInTarget.map(d => d.filename));
-      
-      let targetFilename = doc.filename;
-      if (existingFilenames.has(targetFilename)) {
-        // Add number suffix to avoid collision
-        const baseName = targetFilename.replace(/\.md$/i, '');
-        let counter = 2;
-        while (existingFilenames.has(`${baseName}${counter}.md`)) {
-          counter++;
-        }
-        targetFilename = `${baseName}${counter}.md`;
-      }
+      const targetFilename = uniqueFilename(
+        stripDocExt(doc.filename),
+        DOC_KINDS[docKind(doc)].ext,
+        docs.filter(d => d.id !== docId && (d.folder || null) === folder).map(d => d.filename)
+      );
 
       const oldPath = doc.folder ? `/docs/${doc.folder}/${doc.filename}` : `/docs/${doc.filename}`;
       const newPath = folder ? `/docs/${folder}/${targetFilename}` : `/docs/${targetFilename}`;
@@ -2658,9 +2658,8 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       if (!adapter) return [];
       
       try {
-        const dirs = await adapter.listDirectories('/docs');
-        // Filter out system/hidden folders
-        return dirs.filter(d => !d.startsWith('.') && d !== 'media');
+        const { dirs } = await adapter.listTree('/docs');
+        return dirs.filter(d => !isSystemFolder(d)).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }));
       } catch (e) {
         return [];
       }
@@ -2673,89 +2672,26 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       if (folders.length !== current.length || folders.some((f, i) => f !== current[i])) set({ docFolders: folders });
     },
 
-    renameDocFolder: async (oldName, newName) => {
-      const { adapter, docs } = get();
-      if (!adapter) return;
-
-      // Sanitize new name
-      const sanitized = newName.trim()
-        .replace(/[<>:"/\\|?*]/g, '_')
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      
-      if (!sanitized || sanitized === oldName) return;
-      if ((await get().getDocFolders()).includes(sanitized)) throw new Error(`Ya existe una carpeta llamada "${sanitized}"`);
-
-      // Move all files from old folder to new folder
-      const docsInFolder = docs.filter(d => d.folder === oldName);
-      for (const doc of docsInFolder) {
-        try {
-          const content = await adapter.readTextFile(`/docs/${oldName}/${doc.filename}`);
-          await adapter.writeTextFile(`/docs/${sanitized}/${doc.filename}`, content);
-        } catch (e) {
-          console.warn(`Could not move ${doc.filename} to new folder:`, e);
-        }
+    renameDocFolder: async (folder, newName) => {
+      const sanitized = sanitizeFolderName(newName);
+      const target = joinFolder(parentFolder(folder), sanitized);
+      if (!sanitized || target === folder) return;
+      if (isSystemFolder(target)) throw new Error('Nombre de carpeta no válido');
+      if (target.toLowerCase() === folder.toLowerCase()) {
+        // Only the case changes: the same folder for Windows and macOS, so go through another name
+        const temp = `${folder}-${crypto.randomUUID().slice(0, 8)}`;
+        await relocateFolder(folder, temp);
+        await relocateFolder(temp, target);
+      } else {
+        await assertFolderFree(target);
+        await relocateFolder(folder, target);
       }
-
-      // Delete old folder entirely
-      try {
-        await adapter.deleteDirectory(`/docs/${oldName}`);
-      } catch (e) {
-        console.warn('Could not delete old folder:', e);
-      }
-
-      // Update metadata
-      const updatedDocs = docs.map(d => {
-        if (d.folder === oldName) {
-          return { ...d, folder: sanitized };
-        }
-        return d;
-      });
-
-      // An empty folder has no docs to recreate it
-      if (docsInFolder.length === 0) await adapter.writeTextFile(`/docs/${sanitized}/.folder`, '');
-
-      await adapter.writeTextFile('/docs/info.json', JSON.stringify(updatedDocs, null, 2));
-      set({ docs: updatedDocs, docsFolder: get().docsFolder === oldName ? sanitized : get().docsFolder });
-      await get().refreshDocFolders();
-      return sanitized;
+      return target;
     },
 
-    deleteDocFolder: async (folderName) => {
-      const { adapter, docs } = get();
-      if (!adapter) return;
-
-      // Move all docs in this folder to root (remove their folder assignment)
-      const docsInFolder = docs.filter(d => d.folder === folderName);
-      for (const doc of docsInFolder) {
-        try {
-          const content = await adapter.readTextFile(`/docs/${folderName}/${doc.filename}`);
-          await adapter.writeTextFile(`/docs/${doc.filename}`, content);
-        } catch (e) {
-          console.warn(`Could not move ${doc.filename} out of folder:`, e);
-        }
-      }
-
-      // Delete the folder directory
-      try {
-        await adapter.deleteDirectory(`/docs/${folderName}`);
-      } catch (e) {
-        console.warn('Could not delete folder:', e);
-      }
-
-      // Update metadata: remove folder reference from all docs that were in it
-      const updatedDocs = docs.map(d => {
-        if (d.folder === folderName) {
-          const { folder, ...rest } = d;
-          return rest as DocMetadata;
-        }
-        return d;
-      });
-
-      await adapter.writeTextFile('/docs/info.json', JSON.stringify(updatedDocs, null, 2));
-      set({ docs: updatedDocs, docsFolder: get().docsFolder === folderName ? null : get().docsFolder });
-      await get().refreshDocFolders();
+    // What the folder holds (documents and subfolders) moves up to the folder it was in
+    deleteDocFolder: async (folder) => {
+      await relocateFolder(folder, parentFolder(folder));
     },
 
     renameDocFile: async (docId, newFilename) => {
@@ -2765,30 +2701,17 @@ export const useProjectStore = create<ProjectState>((set, get) => {
       const doc = docs.find(d => d.id === docId);
       if (!doc) return;
 
-      // Sanitize and ensure .md extension
-      let sanitized = newFilename.trim()
-        .replace(/[<>:"/\\|?*]/g, '_')
-        .toLowerCase()
-        .replace(/\s+/g, '-')
-        .replace(/-+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      
-      if (!sanitized) return;
-      if (!sanitized.endsWith('.md')) sanitized += '.md';
-      if (sanitized === doc.filename) return;
-
-      // Check for collision within same folder
-      const docsInSameFolder = docs.filter(d => d.id !== docId && (d.folder || null) === (doc.folder || null));
-      const existingFilenames = new Set(docsInSameFolder.map(d => d.filename));
-      
-      if (existingFilenames.has(sanitized)) {
-        const baseName = sanitized.replace(/\.md$/i, '');
-        let counter = 2;
-        while (existingFilenames.has(`${baseName}${counter}.md`)) {
-          counter++;
-        }
-        sanitized = `${baseName}${counter}.md`;
-      }
+      // Keep the extension of its kind, typed or not
+      const ext = DOC_KINDS[docKind(doc)].ext;
+      const typed = newFilename.trim();
+      if (!typed) return;
+      const base = slugForTitle(typed.toLowerCase().endsWith(ext) ? typed.slice(0, -ext.length) : typed);
+      if (`${base}${ext}` === doc.filename) return;
+      const sanitized = uniqueFilename(
+        base,
+        ext,
+        docs.filter(d => d.id !== docId && (d.folder || null) === (doc.folder || null)).map(d => d.filename)
+      );
 
       const folderPrefix = doc.folder ? `/docs/${doc.folder}` : '/docs';
       const oldPath = `${folderPrefix}/${doc.filename}`;
@@ -3215,8 +3138,7 @@ export const useProjectStore = create<ProjectState>((set, get) => {
           await adapter.writeTextFile('/docs/info.json', JSON.stringify(updatedDocs, null, 2));
           // Restore the actual .md file content if available
           if (docContent) {
-            const docPath = docMeta.folder ? `/docs/${docMeta.folder}/${docMeta.filename}` : `/docs/${docMeta.filename}`;
-            await adapter.writeTextFile(docPath, docContent);
+            await adapter.writeTextFile(docPath(docMeta), docContent);
           }
           set({ docs: updatedDocs });
           break;

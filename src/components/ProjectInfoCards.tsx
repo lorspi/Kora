@@ -8,6 +8,7 @@ import { useProjectStore } from '../store';
 import { useUI } from '../lib/ui';
 import { SystemUser, UserAvatar as UserAvatarConfig } from '../types';
 import JSZip from 'jszip';
+import { docPath } from '../lib/docKinds';
 import CloudAccessCard from './CloudAccessCard';
 import AvatarEditor from './AvatarEditor';
 import { UserAvatar } from './UserAvatar';
@@ -239,11 +240,16 @@ export default function ProjectInfoCards() {
           zip.file(`tasks/task-${task.id}.json`, JSON.stringify(task, null, 2));
         }
         zip.file('docs/info.json', JSON.stringify(state.docs, null, 2));
+        // Empty folders are kept by their placeholder file
+        for (const f of (await fileAdapter.listTree('/docs')).files) {
+          if (f.endsWith('/.folder')) zip.file(`docs/${f}`, '');
+        }
         for (const doc of state.docs) {
           try {
-            const md = await fileAdapter.readTextFile(`/docs/${doc.filename}`);
-            zip.file(`docs/${doc.filename}`, md);
-          } catch (e) {}
+            zip.file(docPath(doc).slice(1), await fileAdapter.readTextFile(docPath(doc)));
+          } catch (e) {
+            console.warn(`Document left out of the backup: ${docPath(doc)}`, e);
+          }
           // The document's comment threads (one file each)
           try {
             const folder = `comments/${doc.id}`;

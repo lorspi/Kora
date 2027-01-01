@@ -13,6 +13,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { createPortal } from 'react-dom';
 import type { Editor } from '@tiptap/core';
 import { getMarkRange } from '@tiptap/core';
+import { openRefRoute, parseRefRoute } from '../../lib/richText';
 import { Globe, Copy, Check, LinkBreak } from '@phosphor-icons/react';
 
 interface LinkTarget {
@@ -34,6 +35,8 @@ export function linkUrl(href: string): string {
 }
 
 export function openLink(href: string) {
+  // References to tasks and files open inside Kora
+  if (openRefRoute(href)) return;
   window.open(linkUrl(href), '_blank', 'noopener,noreferrer');
 }
 
@@ -315,7 +318,7 @@ export function LinkPopover({ editor }: { editor: Editor }) {
           <button
             onClick={() => openLink(shown.href)}
             className="h-7 pl-2 pr-2.5 rounded-lg flex items-center gap-2 min-w-0 text-xs text-foreground hover:bg-accent transition-colors cursor-pointer"
-            data-tooltip="Abrir en una pestaña nueva"
+            data-tooltip={parseRefRoute(shown.href) ? 'Abrir en Kora' : 'Abrir en una pestaña nueva'}
           >
             <Globe className="w-4 h-4 text-muted-foreground shrink-0" />
             <span className="truncate underline decoration-muted-foreground/40 underline-offset-2">{shown.href}</span>

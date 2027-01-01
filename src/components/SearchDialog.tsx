@@ -5,6 +5,8 @@
 
 import React, { useEffect, useRef, useState, useCallback, useMemo } from 'react';
 import { useProjectStore } from '../store';
+import { docKind } from '../lib/docKinds';
+import { DocKindIcon } from './RefLabel';
 import { MagnifyingGlass as Search, X, CheckSquare, FileText, Tag, Image, ArrowElbowDownLeft as CornerDownLeft, CircleDashed as CircleDot } from '@phosphor-icons/react';
 
 export default function SearchDialog() {
@@ -196,7 +198,7 @@ export default function SearchDialog() {
                 <div className="space-y-2">
                   <span className="text-[10px] uppercase font-bold text-muted-foreground tracking-wider flex items-center gap-1">
                     <FileText className="w-3.5 h-3.5 text-bento-orange" />
-                    Documentos Markdown ({filteredDocs.length})
+                    Documentos ({filteredDocs.length})
                   </span>
                   <div className="space-y-1.5">
                     {filteredDocs.map((d, i) => {
@@ -212,7 +214,7 @@ export default function SearchDialog() {
                         className={`w-full text-left p-2.5 rounded-xl bg-secondary hover:bg-accent border border-border hover:border-bento-orange/50 transition-all flex items-center justify-between gap-3 group/item ${selectedIndex === flatIndex ? 'ring-2 ring-bento-orange bg-accent border-bento-orange/50' : ''}`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <FileText className="w-4 h-4 text-bento-orange" />
+                          <DocKindIcon kind={docKind(d)} />
                           <span className="text-xs font-semibold text-foreground group-hover/item:text-bento-orange truncate">{d.title}</span>
                         </div>
                         <span className="text-[10px] bg-card group-hover/item:bg-primary group-hover/item:text-primary-foreground border border-border text-muted-foreground px-2 py-0.5 rounded transition-colors font-mono font-medium hidden sm:flex items-center gap-1 shrink-0">

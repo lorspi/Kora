@@ -54,6 +54,7 @@ import {
   type HighlightThread,
 } from './commentHighlights';
 import type { DocCommentAnchor } from '../../types';
+import { RefMenu } from './RefMenu';
 
 export interface TipTapDocEditorHandle {
   /** Serialize current document to the on-disk Markdown dialect. */
@@ -446,6 +447,7 @@ const TipTapDocEditor = forwardRef<TipTapDocEditorHandle, TipTapDocEditorProps>(
         {viewReady && editor.isEditable && <FormatBubble editor={editor} onComment={onRequestComment} />}
         {viewReady && !editor.isEditable && onRequestComment && <CommentBubble editor={editor} onComment={onRequestComment} />}
         {viewReady && <LinkPopover editor={editor} />}
+        {viewReady && editor.isEditable && <RefMenu editor={editor} />}
         {viewReady && editor.isEditable && showSlash && <SlashMenu editor={editor} onClose={() => setShowSlash(true)} />}
       </EditorAssetsProvider>
     );

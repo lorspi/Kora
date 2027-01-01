@@ -8,8 +8,9 @@
  * of a small team launching "Origen", a coffee subscription app, and touches every
  * feature of Kora: teammates with unread notes, lists with emoji icons and their own
  * statuses, tasks with every priority and effort level, subtasks, dependencies, due
- * dates, tags and a manual order, docs in folders with diagrams, tables, checklists
- * and images, media attachments and items in the trash to restore.
+ * dates, tags and a manual order, docs in nested folders with diagrams, tables, checklists
+ * and images, databases, a whiteboard, links between all of them, media attachments and
+ * items in the trash to restore.
  */
 import type {
   DocMetadata,
@@ -21,6 +22,7 @@ import type {
   TrashItem,
 } from '../types';
 import { hashPassword } from '../lib/crypto';
+import { sampleBoard, sampleComparison, sampleSuppliers } from './sampleFiles';
 
 /** Password of the demo teammates, so the project can be opened as each of them */
 export const SAMPLE_TEAMMATE_PASSWORD = 'kora1234';
@@ -43,7 +45,7 @@ export interface SampleProject {
   tasks: Task[];
   logs: TaskActivityLog[];
   docs: DocMetadata[];
-  /** Markdown of each doc, by doc id */
+  /** Text of each file (Markdown, board or database), by doc id */
   docContents: Record<string, string>;
   docFolders: string[];
   trashItems: TrashItem[];
@@ -216,7 +218,7 @@ El diseño aprobado está en la tarea del prototipo; esta es la captura de refer
     task(4, {
       listId: launch.id,
       title: 'Preparar la ficha en App Store y Google Play',
-      description: `Textos, palabras clave, política de privacidad y clasificación por edad. Las capturas salen de la tarea de marketing.`,
+      description: `Textos (según la [Guía de escritura](#/documentos/demo-doc-4)), palabras clave, política de privacidad y clasificación por edad. Las capturas salen de la tarea de marketing.`,
       statusId: 'todo',
       dueDate: due(1),
       assignees: [valeria.id, me.id],
@@ -253,7 +255,7 @@ El diseño aprobado está en la tarea del prototipo; esta es la captura de refer
     task(6, {
       listId: design.id,
       title: 'Prototipo del flujo de suscripción',
-      description: `Prototipo navegable desde la bienvenida hasta el primer pago. Validado con 5 usuarios (ver *Investigación de usuarios* en Documentos › Diseño).`,
+      description: `Prototipo navegable desde la bienvenida hasta el primer pago. Validado con 5 usuarios (ver [Investigación de usuarios](#/documentos/demo-doc-6)).`,
       statusId: 'approved',
       dueDate: due(-6),
       assignees: [ana.id],
@@ -272,7 +274,7 @@ El diseño aprobado está en la tarea del prototipo; esta es la captura de refer
     task(7, {
       listId: design.id,
       title: 'Identidad visual completa: ilustraciones, empaques y app',
-      description: `Unificar las ilustraciones de los orígenes del café, el empaque físico y la app. Es un trabajo grande: **conviene dividirlo** en tareas más pequeñas cuando se defina el alcance.`,
+      description: `Unificar las ilustraciones de los orígenes del café, el empaque físico (ver [Proveedores](#/documentos/demo-doc-9)) y la app. Es un trabajo grande: **conviene dividirlo** en tareas más pequeñas cuando se defina el alcance.`,
       statusId: 'sketching',
       dueDate: due(30),
       assignees: [ana.id, valeria.id],
@@ -452,7 +454,7 @@ TypeError: Cannot read properties of undefined (reading 'zipCode')
       text: '¿Probamos también el reintento de pagos fallidos antes de la revisión? Es lo que más preocupa al equipo de soporte.',
     }),
     log(1, diego, 'comentó', ago(3 * HOUR), {
-      text: 'Sí, ya está en las pruebas. Los webhooks los termino mañana; dejo el endpoint aquí por si alguien quiere probar:\n\n`POST /api/webhooks/payments`',
+      text: 'Sí, ya está en las pruebas; por eso la elegimos en [Pasarelas de pago](#/documentos/demo-doc-10). Los webhooks los termino mañana; dejo el endpoint aquí por si alguien quiere probar:\n\n`POST /api/webhooks/payments`',
     }),
     log(2, ana, 'cambió el estado de "En progreso" a "En revisión": envió la tarea a revisión (' + me.name + ')', ago(6 * HOUR)),
     log(2, ana, 'comentó', ago(5 * HOUR), {
@@ -490,12 +492,19 @@ TypeError: Cannot read properties of undefined (reading 'zipCode')
   const architecture = doc(3, '📐 Arquitectura de la app', 'arquitectura.md', diego, 2 * DAY);
   const writing = doc(4, 'Guía de escritura', 'guia-de-escritura.md', valeria, 6 * DAY);
   const designSystem = doc(5, '🎨 Sistema de diseño', 'sistema-de-diseno.md', ana, 3 * DAY, 'Diseño');
-  const research = doc(6, 'Investigación de usuarios', 'investigacion-de-usuarios.md', ana, 7 * DAY, 'Diseño');
+  const research = doc(6, 'Investigación de usuarios', 'investigacion-de-usuarios.md', ana, 7 * DAY, 'Diseño/Investigación');
   const kickoff = doc(7, '📅 Reunión de inicio', 'reunion-de-inicio.md', me, 15 * DAY, 'Reuniones');
   const retro = doc(8, 'Retrospectiva del sprint 3', 'retro-sprint-3.md', diego, 2 * DAY, 'Reuniones');
-  const docs = [welcome, roadmap, architecture, writing, designSystem, research, kickoff, retro];
+  const suppliers = doc(9, '🫘 Proveedores', 'proveedores.tabla.json', valeria, 5 * HOUR, 'Compras');
+  const payments = doc(10, 'Pasarelas de pago', 'pasarelas-de-pago.tabla.json', diego, 9 * DAY, 'Compras/Comparativas');
+  const journey = doc(11, 'Viaje de la suscripción', 'viaje-de-la-suscripcion.excalidraw', ana, 4 * HOUR, 'Diseño');
+  const docs = [welcome, roadmap, architecture, writing, designSystem, research, kickoff, retro, suppliers, payments, journey];
+  const people = { me: me.id, ana: ana.id, diego: diego.id, valeria: valeria.id };
 
   const docContents: Record<string, string> = {
+    [suppliers.id]: sampleSuppliers(people, due, { design: designSystem.id }),
+    [payments.id]: sampleComparison(people),
+    [journey.id]: sampleBoard({ research: research.id, suppliers: suppliers.id, payments: payments.id }, ago(4 * HOUR)),
     [welcome.id]: `# 👋 Bienvenida al proyecto de ejemplo
 
 Este proyecto cuenta la historia de un equipo pequeño que lanza **Origen**, una app de suscripción de café de especialidad. Está pensado para recorrer todo lo que puede hacer Kora.
@@ -508,7 +517,10 @@ Este proyecto cuenta la historia de un equipo pequeño que lanza **Origen**, una
 - [ ] Arrastrar una tarea a otro estado o a otra posición
 - [ ] Abrir **TSK-001** para ver subtareas, dependencias, nivel de esfuerzo y notas del equipo
 - [ ] Ver las notas sin leer (el número azul junto a algunas listas)
-- [ ] Explorar **Documentos**: carpetas, cuadrícula y vista de lista
+- [ ] Explorar **Documentos**: carpetas dentro de carpetas, cuadrícula y vista de lista, también desde la barra lateral
+- [ ] Abrir la base de datos [🫘 Proveedores](#/documentos/demo-doc-9): cambiar de vista, editar una celda y pulsar en una columna para ver sus opciones
+- [ ] Abrir la pizarra [Viaje de la suscripción](#/documentos/demo-doc-11) y seguir el enlace de una de sus formas
+- [ ] Escribir **[[** aquí debajo para enlazar una tarea o un archivo
 - [ ] Abrir la **Galería de medios** y la **Papelera** (hay elementos para restaurar)
 - [ ] Buscar cualquier cosa con **Ctrl + K**
 
@@ -525,8 +537,10 @@ Este proyecto cuenta la historia de un equipo pequeño que lanza **Origen**, una
 ## Trucos
 
 - Si el nombre de una lista o de un documento empieza por un emoji, ese emoji se usa como su icono.
+- Las bases de datos sirven para listar o comparar lo que quieras: proveedores, precios, datos importantes… Se pueden pegar celdas de Excel e importar o exportar CSV.
+- El botón del enlace, arriba en cada archivo, dice dónde se menciona. En las tareas es **Mencionada en**.
 - Los documentos admiten diagramas **Mermaid**, tablas, listas de tareas, código e imágenes de la galería.
-- Todo se guarda como archivos JSON y Markdown legibles, en tu carpeta o en tu propio Firebase o Cloudflare.
+- Todo se guarda como archivos legibles (JSON, Markdown y Excalidraw), en tu carpeta o en tu propio Firebase o Cloudflare.
 `,
     [roadmap.id]: `# 🗺️ Hoja de ruta
 
@@ -580,7 +594,7 @@ graph LR
 |----------|-------------|------------|
 | App móvil | Diego | React Native |
 | API | Diego | Node.js |
-| Pagos | Diego | Pasarela externa |
+| Pagos | Diego | Pasarela externa (ver [Pasarelas de pago](#/documentos/demo-doc-10)) |
 | Envíos | Valeria | Integración con transportadora |
 
 ## Flujo de una renovación
@@ -599,7 +613,7 @@ sequenceDiagram
 ## Convenciones
 
 - Las variables de entorno van en \`.env\`, nunca en el repositorio.
-- Cada cambio pasa por revisión y por la integración continua (ver **TSK-005**).
+- Cada cambio pasa por revisión y por la integración continua (ver [TSK-005 Configurar el repositorio](#/tareas/TSK-005)).
 
 \`\`\`bash
 npm install
@@ -663,6 +677,8 @@ Cinco entrevistas y pruebas del prototipo con personas que compran café de espe
 
 ## Hallazgos principales
 
+El recorrido completo está en la pizarra [Viaje de la suscripción](#/documentos/demo-doc-11).
+
 1. **Quieren saber de dónde viene el café.** La historia del caficultor fue lo más comentado.
 2. **Temen quedarse sin café o acumularlo.** Poder pausar la suscripción es decisivo.
 3. **El perfil de sabor ayuda**, pero debe poder saltarse.
@@ -715,7 +731,7 @@ Más información sobre la herramienta: [repositorio de Kora](https://github.com
 
 ## ⚠️ Qué mejorar
 
-- Las tareas grandes (como la **identidad visual**) necesitan dividirse antes de empezar.
+- Las tareas grandes, como [TSK-007 Identidad visual](#/tareas/TSK-007), necesitan dividirse antes de empezar.
 - Faltan pruebas en teléfonos Android de gama baja.
 
 ## Acciones
@@ -788,7 +804,7 @@ Más información sobre la herramienta: [repositorio de Kora](https://github.com
     logs,
     docs,
     docContents,
-    docFolders: ['Diseño', 'Reuniones'],
+    docFolders: ['Compras', 'Compras/Comparativas', 'Diseño', 'Diseño/Investigación', 'Reuniones'],
     trashItems,
     tags: ['App móvil', 'Suscripciones', 'Lanzamiento'],
   };

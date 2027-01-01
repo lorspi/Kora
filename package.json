@@ -12,6 +12,7 @@
     "lint": "tsc --noEmit"
   },
   "dependencies": {
+    "@excalidraw/excalidraw": "^0.18.1",
     "@google/genai": "^2.4.0",
     "@milkdown/core": "^7.22.2",
     "@milkdown/crepe": "^7.22.2",

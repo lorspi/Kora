@@ -1,5 +1,35 @@
 # Changelog
 
+## [1.12.0] — 2027-01-01
+
+### Added
+
+- **Bases de datos**
+  Tablas para cualquier cosa dentro de Documentos: proveedores, comparaciones, datos importantes… Son independientes de las tareas.
+  - **Columnas:** texto, número (también dinero o porcentaje), selección, selección múltiple, fecha, casilla, persona, enlace, tarea (con su estado siempre al día) y archivo. Se renombran, cambian de tipo, ordenan, ocultan y ensanchan desde su cabecera. Si un cambio de tipo fuera a perder datos, Kora avisa antes.
+  - **Editar como en una hoja de cálculo:** flechas, Tab, Enter, escribir directamente sobre la celda, seleccionar rangos, copiar y pegar desde y hacia Excel o Google Sheets, y deshacer o rehacer.
+  - **Vistas:** cada una guarda sus filtros, orden, agrupación y columnas visibles. Debajo de cada columna se puede mostrar una suma, un promedio u otro cálculo.
+  - **CSV:** importar (adivina el tipo de cada columna), agregar filas a una base de datos existente y exportar la vista.
+  - Se guardan en archivos JSON legibles (`.tabla.json`), con una fila por línea.
+- **Pizarras**
+  Dibujos, diagramas, notas e imágenes con [Excalidraw](https://github.com/excalidraw/excalidraw) (MIT), en archivos `.excalidraw` que también se abren en excalidraw.com. Funcionan sin conexión.
+- **Enlazar tareas y archivos en cualquier parte**
+  Al escribir `[[` en una tarea, una nota, un comentario, un documento o una celda de texto se puede enlazar una tarea, un documento, una pizarra o una base de datos. En las pizarras, el botón "Enlazar tarea o archivo" enlaza la forma seleccionada o agrega una tarjeta. "Mencionado en" dice desde dónde se enlaza cada tarea y cada archivo.
+- **Carpetas dentro de carpetas**
+  Las carpetas de Documentos pueden contener otras. Se navegan desde la barra lateral, que ahora es un árbol con carpetas y archivos, o desde la vista de Documentos, y se mueven arrastrándolas.
+
+### Changed
+
+- El proyecto de ejemplo incluye bases de datos, una pizarra, carpetas anidadas y enlaces entre tareas y archivos.
+
+### Fixed
+
+- **Documentos en carpetas ausentes de la copia de seguridad**
+  El ZIP de la copia de seguridad omitía, sin avisar, los documentos guardados dentro de carpetas. Conviene descargar una copia nueva.
+- Renombrar o eliminar una carpeta ya no borra los archivos que hubiera en ella sin estar en el catálogo de Kora.
+
+Las bases de datos y las pizarras las edita una persona a la vez; las demás ven los cambios al guardarse. En los proyectos compartidos, todo el equipo debería actualizar: las versiones anteriores no reconocen estos archivos. No hay que actualizar el backend de Cloudflare.
+
 ## [1.11.0] — 2026-12-30
 
 ### Added

@@ -42,7 +42,7 @@ import {
   type CollectionReference,
 } from 'firebase/firestore';
 import { getAuth, signInAnonymously, type Auth } from 'firebase/auth';
-import { normalizePath } from './fs';
+import { normalizePath, foldersOf } from './fs';
 import type { RecordStore } from './records';
 
 /** Shape of the public Firebase web config object the user pastes from the console. */
@@ -478,6 +478,19 @@ export class FirebaseAdapter {
       }
     });
     return Array.from(dirs);
+  }
+
+  /** Every file and folder inside a folder, at any depth, with paths relative to it. */
+  async listTree(subFolder: string): Promise<{ files: string[]; dirs: string[] }> {
+    await this.authReady;
+    const prefix = this.folderPrefix(subFolder);
+    const snap = await getDocs(this.filesUnder(prefix));
+    const files: string[] = [];
+    snap.forEach((d) => {
+      const p = normalizePath((d.data() as any).path || '');
+      if (p.startsWith(prefix) && p.length > prefix.length) files.push(p.slice(prefix.length));
+    });
+    return { files, dirs: foldersOf(files) };
   }
 
   async fileExists(path: string): Promise<boolean> {

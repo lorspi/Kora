@@ -8,8 +8,9 @@ import { useUI } from '../lib/ui';
 import { useProjectStore } from '../store';
 import { Task, SystemUser } from '../types';
 import { MarkdownPreview } from '../lib/markdown';
-import { RichText, mentionedUserIds, openDocKeepingTask } from '../lib/richText';
+import { RichText, mentionedUserIds, openDocKeepingTask, openRefRoute, taskRoute } from '../lib/richText';
 import MentionTextarea from './MentionTextarea';
+import { Backlinks } from './Backlinks';
 import MobileNotesDrawer from './MobileNotesDrawer';
 import CustomSelect from './CustomSelect';
 import { Dropdown } from './Dropdown';
@@ -536,6 +537,12 @@ export default function TaskDrawer() {
                       openDoc(ref.getAttribute('data-doc-ref') || '');
                       return;
                     }
+                    const taskRef = (e.target as HTMLElement).closest('[data-task-ref]');
+                    if (taskRef) {
+                      e.preventDefault();
+                      openRefRoute(taskRoute(taskRef.getAttribute('data-task-ref') || ''));
+                      return;
+                    }
                     handleDescPreviewClick();
                   }}
                   onKeyDown={(e) => {
@@ -556,6 +563,8 @@ export default function TaskDrawer() {
                 </div>
               )}
             </div>
+
+            <Backlinks key={task.id} target={{ kind: 'task', code: task.taskCode }} inline />
 
             {/* Task detail tabs */}
             <div className="bg-secondary rounded-xl border border-border overflow-hidden">

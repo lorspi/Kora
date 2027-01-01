@@ -178,6 +178,15 @@ export function normalizePath(path: string): string {
   return cleaned;
 }
 
+/** Every folder that holds some of these files, at any depth. */
+export function foldersOf(files: string[]): string[] {
+  const dirs = new Set<string>();
+  for (const f of files) {
+    for (let i = f.indexOf('/'); i > 0; i = f.indexOf('/', i + 1)) dirs.add(f.slice(0, i));
+  }
+  return Array.from(dirs);
+}
+
 /**
  * File system adapter providing a unified API for the real disk (FSA API).
  * Note: Virtual mode has been removed; all operations now go through the File System Access API.
@@ -389,6 +398,33 @@ export class FileSystemAdapter {
     } catch (e) {
       return [];
     }
+  }
+
+  /**
+   * Every file and folder inside a directory, at any depth, with paths relative to it.
+   */
+  async listTree(subFolder: string): Promise<{ files: string[]; dirs: string[] }> {
+    const files: string[] = [];
+    const dirs: string[] = [];
+    if (!this.rootDirectoryHandle) return { files, dirs };
+    let root: FileSystemDirectoryHandle = this.rootDirectoryHandle;
+    try {
+      for (const p of normalizePath(subFolder).split('/').filter(Boolean)) root = await root.getDirectoryHandle(p);
+    } catch {
+      return { files, dirs }; // Folder might not exist yet
+    }
+    const walk = async (dir: FileSystemDirectoryHandle, prefix: string) => {
+      for await (const entry of (dir as any).values()) {
+        const path = prefix + entry.name;
+        if (entry.kind === 'file') files.push(path);
+        else {
+          dirs.push(path);
+          await walk(entry, `${path}/`);
+        }
+      }
+    };
+    await walk(root, '');
+    return { files, dirs };
   }
 
   /**

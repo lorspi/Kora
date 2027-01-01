@@ -45,12 +45,12 @@ import {
   FileCode,
   ShieldWarning as ShieldAlert,
   CloudCheck,
-  CaretRight,
-  FolderSimple,
   LockSimple,
   ChatCircleText,
 } from '@phosphor-icons/react';
 import DocCommentsPanel from './DocCommentsPanel';
+import { Backlinks } from './Backlinks';
+import { DocBreadcrumb } from './DocFileHeader';
 import type { DocCommentAnchor } from '../types';
 import TipTapDocEditor from './editor/TipTapDocEditor';
 import type { TipTapDocEditorHandle, EditorCollab } from './editor/TipTapDocEditor';
@@ -116,7 +116,6 @@ export default function DocView() {
     pendingNavigationAction,
     confirmPendingNavigation,
     cancelPendingNavigation,
-    setShowDocs,
     docComments,
     docCommentsFor,
     loadDocComments,
@@ -867,29 +866,7 @@ export default function DocView() {
       {/* Header */}
       <div className="bg-card border-b border-border px-3 sm:px-6 py-3 sm:py-4 shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
         <div className="flex-1 min-w-0">
-          {/* Where the doc lives: back to the documents view or its folder */}
-          <div className="flex items-center gap-1 px-2 mb-0.5 text-[11px] font-semibold text-muted-foreground min-w-0">
-            <button
-              onClick={() => setShowDocs(true, null)}
-              className="hover:text-foreground transition-colors cursor-pointer shrink-0"
-              data-tooltip="Volver a Documentos"
-            >
-              Documentos
-            </button>
-            {docMeta.folder && (
-              <>
-                <CaretRight className="w-3 h-3 shrink-0" weight="bold" />
-                <button
-                  onClick={() => setShowDocs(true, docMeta.folder)}
-                  className="flex items-center gap-1 min-w-0 hover:text-foreground transition-colors cursor-pointer"
-                  data-tooltip="Abrir la carpeta"
-                >
-                  <FolderSimple className="w-3.5 h-3.5 shrink-0 text-bento-yellow" weight="fill" />
-                  <span className="truncate">{docMeta.folder}</span>
-                </button>
-              </>
-            )}
-          </div>
+          <DocBreadcrumb folder={docMeta.folder} />
           <input
             type="text"
             disabled={isLockedByOther}
@@ -940,6 +917,7 @@ export default function DocView() {
         </div>
 
         <div className="flex items-center gap-2 shrink-0">
+          <Backlinks target={{ kind: 'doc', id: docMeta.id }} />
           {/* Attachment button */}
           <div className="relative" ref={attachMenuRef}>
             <button
