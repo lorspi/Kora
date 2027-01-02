@@ -1,0 +1,117 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Guía · Bases de datos y pizarras</title><link rel="stylesheet" href="kora.css">
+<style>
+/* Guía horizontal con voz. Todo sale de guia/guion.json (voz.mjs → palabras.py → pasos.mjs): los tiempos se piden por palabra con q(capítulo, palabra, vez). */
+#g { width: 1920px; height: 1080px; }
+#app { position: absolute; left: 160px; top: 34px; width: 1600px; height: 900px; border-radius: 22px; overflow: hidden; border: 2px solid var(--borde); box-sizing: content-box; margin: -2px; background: var(--fondo); }
+#cam { position: absolute; inset: 0; transform-origin: 0 0; } #cam > img { position: absolute; inset: 0; width: 1600px; height: 900px; }
+#aro { position: absolute; border-radius: 10px; } #cur { position: absolute; left: 0; top: 0; width: 34px; transform-origin: 0 0; filter: drop-shadow(0 3px 5px #000a); } #onda { position: absolute; width: 60px; height: 60px; margin: -30px; border-radius: 50%; border: 5px solid var(--amarillo); }
+#tira { position: absolute; left: 160px; right: 160px; top: 950px; height: 112px; display: flex; align-items: center; gap: 44px; }
+#cap { flex: none; width: 330px; font-size: 27px; font-weight: 700; line-height: 1.2; display: flex; gap: 18px; align-items: center; color: var(--tinta); } #cap b { flex: none; width: 50px; height: 50px; border-radius: 13px; background: var(--amarillo); color: var(--fondo); display: grid; place-items: center; font-weight: 800; }
+#sub { font-size: 38px; line-height: 1.25; font-weight: 600; color: var(--tinta); text-wrap: balance; }
+#av { position: absolute; left: 0; bottom: 0; height: 7px; background: var(--amarillo); }
+.gr { position: absolute; left: 0; top: 0; width: 1920px; height: 940px; background: var(--fondo); overflow: hidden; } .gr h1 { font-size: 112px; }
+.dosg { display: flex; align-items: center; justify-content: space-between; padding: 40px 56px; } .dosg p { margin: 0; font-size: 44px } .dosg img { height: 150px; margin-left: 24px }
+.globo { position: absolute; font-size: 42px; font-weight: 700; padding: 24px 36px; border-radius: 30px; background: var(--tarjeta); border: 2px solid var(--borde); white-space: nowrap; }
+#arr { position: absolute; left: 0; top: 0; z-index: 4; transform-origin: 0 0; font-size: 12px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #282c34; border: 1px solid var(--amarillo); white-space: nowrap; }
+</style><body>
+<section class="pieza" id="g" data-video="video/guia-bases-de-datos-y-pizarras.mp4">
+  <div id="app"><div id="cam"><div id="aro"></div><div id="onda"></div><div id="arr">Guía de escritura</div><svg id="cur" viewBox="0 0 24 28"><path d="M2 2v20l5.4-5 3.6 8.4 4-1.7-3.6-8.2H19z" fill="#fff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div></div>
+
+  <div class="gr" id="g1"><h1 style="position:absolute;left:160px;top:80px">Más que una <em>lista de tareas</em></h1>
+    <div style="position:absolute;left:0;right:0;top:400px;display:flex;justify-content:center;gap:110px"><div class="persona t1"><div data-html="ficha('tabla',230)"></div>Proveedores</div><div class="persona t1"><div data-html="ficha('tabla',230)"></div>Comparaciones</div><div class="persona t1"><div data-html="ficha('pizarra',230)"></div>Diagramas</div><div class="persona t1"><div data-html="ficha('nota',230)"></div>Notas</div></div></div>
+  <div class="gr" id="g2"><div style="position:absolute;left:160px;right:160px;top:90px;display:flex;align-items:center;gap:44px"><img src="../assets/icon.svg" height="150"><h1>Todo junto <em>a tus tareas</em></h1></div>
+    <div style="position:absolute;left:160px;right:160px;top:340px;display:grid;gap:26px"><div class="tarjeta dosg t2"><p><b>Bases de datos</b></p><span data-html="ficha('tabla',96)"></span></div><div class="tarjeta dosg t2"><p><b>Pizarras</b></p><span data-html="ficha('pizarra',96)"></span></div><div class="tarjeta dosg t2"><p><b>Carpetas</b></p><span data-html="ficha('carpeta',96)"></span></div></div></div>
+  <div class="gr" id="g4"><h1 style="position:absolute;left:160px;top:80px">Explora <em>el ejemplo</em></h1>
+    <div class="ventana t4" style="position:absolute;left:90px;top:310px;width:760px"><img src="../../capturas/05-carpetas.png"></div><div class="ventana t4" style="position:absolute;left:1070px;top:310px;width:760px"><img src="../../capturas/04-pizarra.png"></div><div class="ventana t4" style="position:absolute;left:510px;top:250px;width:900px"><img src="../../capturas/02-por-estado.png"></div></div>
+  <div class="gr" id="g5"><div style="position:absolute;left:160px;top:150px;width:800px"><img src="../assets/logo-dark.svg" style="width:380px;margin-left:-30px"><h1 style="font-size:98px;margin-top:24px">Gratis y de <em>código abierto</em></h1>
+      <div id="url" style="display:inline-block;margin-top:54px;background:var(--amarillo);color:var(--fondo);font-weight:800;font-size:56px;padding:26px 46px;border-radius:28px">kora.lorspi.com →</div><p style="font-size:26px;margin-top:40px">Voz generada con inteligencia artificial</p></div>
+    <div class="ventana" style="position:absolute;left:1010px;top:170px;width:1100px"><img src="../../capturas/01-base-de-datos.png"></div></div>
+
+  <div id="tira"><div id="cap"><b></b><span></span></div><div id="sub"></div></div><div id="av"></div>
+</section>
+<script src="kora.js"></script><script src="../guia/pasos/pasos.js"></script><script src="../guia/voz/palabras.js"></script><script src="../guia/guion.js"></script><script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)], lim = (x) => Math.min(1, Math.max(0, x));
+const k = (t, a, d) => lim((t - a) / d), suave = (x) => (x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2), sale = (x) => 1 - (1 - x) ** 3;
+const limpia = (w) => w.toLowerCase().normalize('NFD').replace(/[^a-z0-9ñ]/g, '');
+// Capítulos en el tiempo, con las palabras del guion (la transcripción solo aporta el instante)
+let T = .5; const INI = {}, PAL = {};
+for (const c of GUION) {
+  const v = VOZ[c.id], ws = c.texto.split(' ');
+  if (ws.length !== v.palabras.length) throw new Error(`Capítulo ${c.id}: ${ws.length} palabras en el guion y ${v.palabras.length} en la voz`);
+  INI[c.id] = T; PAL[c.id] = ws.map((w, i) => ({ w, s: T + v.palabras[i][1], e: T + v.palabras[i][2] })); T += v.dur + .9;
+}
+const DUR = Math.ceil((T + 1.6) * 10) / 10; $('#g').dataset.dur = DUR;
+window.AUDIO = GUION.map((c) => [`../guia/voz/${c.id}.mp3`, Math.round(INI[c.id] * 1000)]);
+const q = (c, w, n = 1) => { const x = PAL[c].filter((p) => limpia(p.w) === limpia(w))[n - 1]; if (!x) throw new Error(`Sin «${w}» en el capítulo ${c}`); return x.s; };
+// Subtítulos: por frases
+const SUBS = [];
+for (const c of GUION) { let f = []; const ws = PAL[c.id]; ws.forEach((p, i) => { f.push(p); const l = f.map((x) => x.w).join(' '), fin = /[.?!:]$/.test(p.w), coma = /,$/.test(p.w), quedan = ws.slice(i + 1).map((x) => x.w).join(' ').length;
+  if (i === ws.length - 1 || (fin && l.length > 22) || (coma && l.length > 46 && quedan > 18) || l.length > 92) { SUBS.push({ a: f[0].s, b: p.e, x: l.replace(/\bCora\b/g, 'Kora') }); f = []; } }); }
+SUBS.forEach((s, i) => { const sig = SUBS[i + 1]; s.b = sig ? Math.min(sig.a, s.b + .8) : s.b + 1.5; });
+const hms = (t) => new Date(t * 1000).toISOString().slice(11, 23).replace('.', ',');
+window.SRT = SUBS.map((s, i) => `${i + 1}\n${hms(s.a)} --> ${hms(s.b)}\n${s.x}\n`).join('\n');
+window.CAPITULOS = GUION.map((c, i) => `${i ? hms(INI[c.id] - .3).slice(3, 8) : '00:00'} ${c.titulo}`).join('\n');
+
+// ── Pantallas: [instante, paso] ──
+const PS = PASOS, centro = ([x, y, w, h]) => [x + w / 2, y + h / 2], rombo = [943, 457];
+const PANT = [[0, 'docs'], [q(2, 'menú') + .55, 'menu'], [q(2, 'Sirve') - .25, 'tabla'], [q(2, 'escribe') + .35, 'escribe'], [q(2, 'celda') + .6, 'escrita'], [q(2, 'filas') + .25, 'pegadas'],
+  [INI[3] - .4, 'tabla'], [q(3, 'Esta') + .15, 'estado'], [q(3, 'Esta', 2) + .15, 'cafe'],
+  [INI[4] - .4, 'pizarra'], [q(4, 'Selecciona') + .35, 'elegida'], [q(4, 'archivo') + .35, 'buscar'], [q(4, 'listo') + .1, 'enlazada'],
+  [INI[5] - .4, 'doc'], [q(5, 'corchetes') + .2, 'corchetes'], [q(5, 'datos') + .45, 'enlace'], [q(5, 'cada') - .1, 'mencionado'],
+  [INI[6] - .4, 'carpetas'], [q(6, 'lateral') - .1, 'dentro'], [q(6, 'vista') - .1, 'carpetas'], [q(6, 'Algo') - .1, 'antes'], [q(6, 'otra') + .35, 'movida']];
+const IMG = {}; for (const [, n] of PANT) if (!IMG[n]) { const i = new Image(); i.src = `../guia/pasos/${n}.jpg`; $('#cam').prepend(i); IMG[n] = i; }
+// ── Cámara: [instante, zoom, centro x, centro y] ──
+const TODO = [1, 800, 450], ARB = [1.8, PS.docs.menu[0], PS.docs.menu[1] + 90], TAB = [1.25, 930, 340];
+const CAM = [[0, 1.3, 600, 400], [q(2, 'abre') - .3, ...ARB], [q(2, 'Sirve') - .3, ...TODO], [q(2, 'Cada') - .2, ...TAB], [q(2, 'Para', 2) - .2, 2.2, 1050, 330], [q(2, 'También') - .2, 1.7, 720, 380],
+  [INI[3] - .4, ...TODO], [q(3, 'Esta') - .2, 1.35, 800, 330], [q(3, 'Esta', 2) - .2, 1.45, 830, 290], [q(3, 'Cada') - .2, 1.7, 1100, 200], [q(3, 'debajo') - .3, 1.12, 860, 500],
+  [INI[4] - .4, 1.2, 900, 480], [q(4, 'Selecciona') - .3, 1.5, 1060, 300], [q(4, 'Busca') - .3, 1.8, 800, 260], [q(4, 'listo'), 1.9, 960, 440],
+  [INI[5] - .4, 1.2, 850, 550], [q(5, 'escribe') - .3, 1.9, 900, 760], [q(5, 'cada') - .3, 1.7, 1250, 200],
+  [INI[6] - .4, 1.5, 500, 480], [q(6, 'vista') - .3, 1.3, 650, 400], [q(6, 'Algo') - .2, 2.1, 300, 620]];
+// ── Resaltados: [desde, hasta, rectángulo] ──
+const ARO = [[q(2, 'columna') - .1, q(2, 'texto') - .1, PS.tabla.cabeceras], [q(2, 'texto') - .1, q(2, 'dinero') - .1, PS.tabla.proveedor], [q(2, 'dinero') - .1, q(2, 'fecha') - .1, PS.tabla.precio], [q(2, 'fecha') - .1, q(2, 'persona') - .1, PS.tabla.proxima], [q(2, 'persona') - .1, q(2, 'Para', 2) - .3, [1372, 113, 160, 36]],
+  [q(2, 'filas') + .4, INI[3] - .6, [312, 409, 810, 111]], [q(3, 'varias') - .1, q(3, 'Esta') - .3, PS.tabla.vistas], [q(3, 'filtros') - .2, q(3, 'su') - .1, PS.cafe.filtro], [q(3, 'su') - .1, q(3, 'debajo') - .4, PS.cafe.orden],
+  [q(3, 'conteo') - .1, q(3, 'un', 2) - .1, PS.cafe.conteo], [q(3, 'promedio') - .1, INI[4] - .6, PS.cafe.promedio], [q(4, 'Enlazar') - .2, q(4, 'archivo') + .2, PS.pizarra.boton], [q(4, 'icono') - .3, INI[5] - .6, [1014, 358, 40, 40]],
+  [q(5, 'Otra') - .1, q(5, 'datos') + .2, PS.corchetes.lista], [q(5, 'Mencionado') - .2, INI[6] - .6, PS.mencionado.lista], [q(6, 'otras') - .2, q(6, 'Ábrelas') - .2, PS.carpetas.investigacion], [q(6, 'vista') - .1, q(6, 'Algo') - .4, PS.carpetas.dentro], [q(6, 'otra') + .7, INI[7] - .6, PS.movida.guia]];
+// ── Cursor: [llega, x, y, ¿clic?]; se esconde fuera de los tramos ──
+const CUR = [[INI[2] - .5, 700, 620], [q(2, 'menú') + .35, ...centro(PS.docs.menu), 1], [q(2, 'datos') - .1, ...centro(PS.menu.nueva), 1], [q(2, 'Para', 2), 1120, 480], [q(2, 'escribe') + .1, 1050, 355, 1],
+  [q(3, 'formas'), 520, 260], [q(3, 'Esta') + .05, ...centro(PS.tabla.estado), 1], [q(3, 'Esta', 2) + .05, ...centro(PS.estado.cafe), 1],
+  [q(4, 'otra'), 800, 640], [q(4, 'Selecciona') + .25, rombo[0] - 50, rombo[1] + 6, 1], [q(4, 'archivo') + .25, ...centro(PS.pizarra.boton), 1], [q(4, 'listo') - .05, ...centro(PS.buscar.opcion), 1],
+  [q(5, 'necesitas'), 1000, 820], [q(5, 'datos') + .35, 800, 650, 1],
+  [q(6, 'adentro'), 400, 600], [q(6, 'lateral') - .2, 110, 544, 1], [q(6, 'equivocado'), 110, 742], [q(6, 'Arrástralo') - .05, 110, 742, 1], [q(6, 'otra') + .25, 110, 518, 1]];
+const VER = [[INI[2] - .3, q(2, 'datos') + .5], [q(2, 'Para', 2), q(2, 'celda') + .5], [q(3, 'formas'), q(3, 'Esta', 2) + .8], [q(4, 'otra') + .3, q(4, 'listo') + .5], [q(5, 'necesitas') + .4, q(5, 'datos') + .8], [q(6, 'adentro'), q(6, 'lateral') + .6], [q(6, 'quedó'), q(6, 'otra') + .8]];
+const GRAF = [['#g1', -1, q(1, 'Ahora') - .2], ['#g2', q(1, 'Ahora') - .2, INI[2] - .4], ['#g4', INI[7] - .4, q(7, 'Cora') - .3], ['#g5', q(7, 'Cora') - .3, 1e9]];
+let SIG = []; const pon = (e, p, v) => { e.style[p] = v; SIG.push(v); };
+const ultimo = (L, t) => { let i = -1; while (i + 1 < L.length && L[i + 1][0] <= t) i++; return i; };
+window.at = (t) => {
+  SIG = [];
+  const i = Math.max(0, ultimo(PANT, t)), act = PANT[i][1], ant = i ? PANT[i - 1][1] : act, f = /^cae/.test(act) ? 1 : k(t, PANT[i][0], .22);
+  for (const n in IMG) { pon(IMG[n], 'opacity', n === act ? f.toFixed(2) : n === ant ? 1 : 0); IMG[n].style.zIndex = n === act ? 2 : 1; }
+  // cámara: cada movimiento dura 0,9 s, desde donde esté la anterior
+  let c = CAM[0].slice(1); for (const [a, ...z] of CAM) { if (t < a) break; const x = suave(k(t, a, .9)); c = c.map((v, j) => v + (z[j] - v) * x); }
+  const [z, cx, cy] = c, tx = Math.min(0, Math.max(1600 - 1600 * z, 800 - cx * z)), ty = Math.min(0, Math.max(900 - 900 * z, 450 - cy * z));
+  pon($('#cam'), 'transform', `translate(${tx.toFixed(1)}px,${ty.toFixed(1)}px) scale(${z.toFixed(4)})`);
+  const r = ARO.find(([a, b]) => t >= a && t < b), aro = $('#aro'), o = r ? Math.min(k(t, r[0], .2), k(r[1], t, .15)) : 0; pon(aro, 'opacity', o.toFixed(2)); aro.style.zIndex = 3;
+  if (r) { const [x, y, w, h] = r[2], m = 5; Object.assign(aro.style, { left: x - m + 'px', top: y - m + 'px', width: w + 2 * m + 'px', height: h + 2 * m + 'px', boxShadow: `0 0 0 ${3.5 / z}px #febe00, 0 0 0 3000px rgb(8 9 12 / .5)` }); SIG.push(r[2].join()); }
+  const j = ultimo(CUR.map(([a, ...x]) => [a - .7, ...x]), t), cur = $('#cur'), ve = VER.some(([a, b]) => t >= a && t < b); pon(cur, 'opacity', ve ? 1 : 0); cur.style.zIndex = 5;
+  const onda = $('#onda'); let op = 0; onda.style.zIndex = 4;
+  if (ve && j >= 0) { const [a, x, y] = CUR[j], p = CUR[j - 1] ?? CUR[j], u = suave(k(t, a - .7, .7)), X = p[1] + (x - p[1]) * u, Y = p[2] + (y - p[2]) * u; pon(cur, 'transform', `translate(${X.toFixed(1)}px,${Y.toFixed(1)}px) scale(${(1.25 / z).toFixed(3)})`);
+    const cl = [...CUR].reverse().find((e) => e[3] && t >= e[0] && t < e[0] + .5); if (cl) { const v = k(t, cl[0], .5); op = 1 - v; onda.style.left = cl[1] + 'px'; onda.style.top = cl[2] + 'px'; pon(onda, 'transform', `scale(${((.3 + v) / z).toFixed(3)})`); } }
+  pon(onda, 'opacity', op.toFixed(2));
+  // escenas gráficas
+  for (const [s, a, b] of GRAF) pon($(s), 'opacity', t < a || t > b + .3 ? 0 : Math.min(k(t, a, .3), 1 - k(t, b, .3)).toFixed(2));
+  const entra = (e, a) => { const x = sale(k(t, a, .5)); pon(e, 'opacity', x.toFixed(2)); pon(e, 'transform', `translateY(${((1 - x) * 40).toFixed(1)}px)`); };
+  $$('.t1').forEach((e, i) => { entra(e, q(1, ['proveedores', 'comparaciones', 'diagramas', 'notas'][i]) - .2); const s = suave(k(t, q(1, 'termina') - .1, 1.1)); pon(e.firstElementChild, 'transform', `translate(${((i - 1.5) * 46 * s).toFixed(1)}px,${([-34, 40, -44, 30][i] * s).toFixed(1)}px) rotate(${([-9, 7, 10, -8][i] * s).toFixed(1)}deg)`); });
+  $$('.t2').forEach((e, i) => entra(e, [q(1, 'bases'), q(1, 'pizarras'), q(1, 'carpetas')][i] - .25));
+  $$('.t4').forEach((e, i) => entra(e, [q(7, 'Crea'), q(7, 'Crea') + .4, INI[7] - .1][i])); entra($('#url'), q(7, 'Ábrela'));
+  // el archivo que se arrastra, pegado al cursor
+  const da = q(6, 'Arrástralo') + .05, db = q(6, 'otra') + .3, arr = $('#arr'); pon(arr, 'opacity', t >= da && t < db ? 1 : 0);
+  if (t >= da && t < db) { const u = suave(k(t, q(6, 'otra') - .45, .7)); pon(arr, 'transform', `translate(128px,${(752 - 224 * u).toFixed(1)}px)`); }
+  // tira
+  const ci = GUION.findLastIndex((g) => t >= INI[g.id] - .4), cap = GUION[Math.max(0, ci)]; $('#cap b').textContent = cap.id; $('#cap span').textContent = cap.titulo;
+  const s = SUBS.find((x) => t >= x.a - .05 && t < x.b); $('#sub').textContent = s?.x ?? ''; SIG.push(cap.id, s?.x ?? '');
+  pon($('#av'), 'width', Math.round((t / DUR) * 480) * 4 + 'px');
+  return SIG.join('|');
+};
+const zoom = new URLSearchParams(location.search).get('zoom'); if (zoom) document.body.style.zoom = zoom;
+const t0 = performance.now(); (function loop() { if (document.body.classList.contains('render')) return; window.at(((performance.now() - t0) / 1000) % DUR); requestAnimationFrame(loop); })();
+</script></body></html>

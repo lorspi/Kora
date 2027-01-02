@@ -16,11 +16,32 @@ const ESCENAS = {
     { foto: 'tabla', texto: 'O como tabla, para editar muchas tareas seguidas.', movil: [600, 400, 700] },
   ] },
   documentos: { quien: 'valeria', pasos: [
-    { foto: 'todos', texto: 'Los documentos del proyecto, con carpetas y vista previa.', clic: 'doc', movil: [1180, 480, 660] },
+    { foto: 'todos', texto: 'Todos los archivos del proyecto, con carpetas y vista previa.', clic: 'carpeta', movil: [700, 420, 700] },
+    { foto: 'carpeta', texto: 'Una carpeta puede tener otras adentro. También las ves en la barra lateral.', luz: 'dentro', clic: 'doc', movil: [380, 440, 720] },
     { foto: 'abierto', texto: 'Abre uno y escribe directamente en la página.', camara: [930, 380, 1080], clic: [576, 246, 300, 20], movil: [800, 360, 520] },
     { foto: 'barra', texto: 'Con la tecla «/» eliges qué bloque añadir.', camara: [860, 380, 880], clic: 'opcion', movil: [760, 400, 480] },
     { foto: 'casillas', texto: 'Por ejemplo, una lista de tareas.', camara: [860, 330, 880], luz: 'casillas', movil: [790, 330, 480] },
     { foto: 'diagrama', texto: 'También caben diagramas, tablas, código e imágenes.', camara: [930, 480, 1080], movil: [928, 540, 720] },
+  ] },
+  bases: { quien: 'ana', pasos: [
+    { foto: 'tabla', texto: 'Una tabla de proveedores. Sirve para precios, contactos o lo que necesites.', clic: 'celda', movil: [880, 260, 640] },
+    { foto: 'escrita', texto: 'Escribe sobre una celda, como en una hoja de cálculo.', camara: [880, 250, 1000], luz: 'celda', clic: 'estado', movil: [960, 260, 480] },
+    { foto: 'estado', texto: 'Una vista puede agrupar las filas, aquí por estado.', camara: [860, 380, 1250], clic: 'cafe', movil: [560, 300, 600] },
+    { foto: 'cafe', texto: 'Y otra, filtrar y ordenar: solo el café, del más barato al más caro.', camara: [928, 300, 1250], luz: 'orden', movil: [1160, 240, 620] },
+    { foto: 'cafe', texto: 'Debajo de cada columna, un promedio, una suma o un conteo.', camara: [928, 560, 1250], luz: 'promedio', movil: [960, 450, 900] },
+  ] },
+  pizarras: { quien: 'valeria', pasos: [
+    { foto: 'dibujo', texto: 'Dibuja diagramas, flechas y notas.', camara: [928, 450, 1344], clic: 'forma', movil: [940, 470, 700] },
+    { foto: 'elegida', texto: 'Selecciona una forma y enlázala.', camara: [1100, 300, 1000], clic: 'enlazar', movil: [1180, 250, 620] },
+    { foto: 'buscar', texto: 'Busca la tarea o el archivo que le corresponde.', camara: [800, 300, 900], clic: 'opcion', movil: [800, 260, 520] },
+    { foto: 'enlazada', texto: 'La forma muestra un icono de enlace.', camara: [960, 420, 900], luz: 'icono', clic: 'icono', movil: [950, 430, 440] },
+    { foto: 'abierta', texto: 'Haz clic en él y la tarea se abre al lado.', movil: [1200, 300, 640] },
+  ] },
+  enlaces: { quien: 'diego', pasos: [
+    { foto: 'corchetes', texto: 'Escribe dos corchetes y elige qué enlazar.', camara: [850, 660, 850], clic: 'opcion', movil: [840, 680, 580] },
+    { foto: 'enlace', texto: 'Funciona en tareas, comentarios y documentos.', camara: [850, 660, 850], luz: 'enlace', movil: [770, 740, 440] },
+    { foto: 'mencionado', texto: 'Cada archivo sabe desde dónde lo mencionan.', camara: [1200, 260, 900], luz: 'sale', clic: 'tarea', movil: [1380, 220, 440] },
+    { foto: 'tarea', texto: 'Y te lleva hasta allí, también si es una tarea.', movil: [1200, 300, 640] },
   ] },
   comentarios: { quien: 'ana', pasos: [
     { foto: 'doc', texto: 'Hay una frase que quieres comentar.', camara: [930, 380, 1080], luz: [592, 390, 210, 28], movil: [770, 370, 480] },
@@ -58,10 +79,11 @@ const ESCENAS = {
     { foto: 'sorpresa2', texto: 'O deja que «Sorpréndeme» decida por ti.', camara: [800, 400, 720], clic: [848, 343, 104, 25], ms: 1200, movil: [740, 400, 500] },
     { foto: 'sorpresa3', texto: 'Guárdalo y tu equipo te verá así.', camara: [800, 400, 720], movil: [740, 400, 500] },
   ] },
-  datos: { quien: 'diego', pasos: [
+  datos: { quien: 'valeria', pasos: [
     { foto: 'app', texto: 'Este proyecto vive en una carpeta del computador.', camara: [560, 320, 1120], luz: [12, 10, 150, 44], movil: [260, 260, 520] },
     { foto: 'carpeta', texto: 'Estos son sus archivos, sin Kora de por medio.', clic: 'json', movil: [300, 560, 620] },
-    { foto: 'json', texto: 'Una tarea es un archivo JSON que se puede leer.', camara: [700, 394, 1400], clic: [30, 398, 160, 30], movil: [880, 260, 560] },
+    { foto: 'json', texto: 'Una tarea es un archivo JSON que se puede leer.', camara: [700, 394, 1400], clic: 'tabla', movil: [880, 260, 560] },
+    { foto: 'tabla', texto: 'Una base de datos también, con una fila por línea.', camara: [700, 394, 1400], clic: 'md', movil: [880, 260, 640] },
     { foto: 'md', texto: 'Y un documento es Markdown, que abre cualquier editor de texto.', camara: [700, 394, 1400], movil: [900, 300, 640] },
   ] },
 };

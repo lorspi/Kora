@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kora: tus proyectos, en un lugar que es tuyo</title>
-<meta name="description" content="Kora organiza las tareas y los documentos de tu equipo. Es gratis, de código abierto y guarda todo en una carpeta de tu computador o en la nube de tu propia cuenta.">
+<meta name="description" content="Kora reúne las tareas, los documentos, las bases de datos y las pizarras de tu equipo. Es gratis, de código abierto y guarda todo en una carpeta de tu computador o en la nube de tu propia cuenta.">
 <link rel="canonical" href="https://lab.lorspi.com/kora/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="es_CO">
 <meta property="og:url" content="https://lab.lorspi.com/kora/">
 <meta property="og:title" content="Kora: tus proyectos, en un lugar que es tuyo">
-<meta property="og:description" content="Tareas y documentos para tu equipo. Gratis, de código abierto y con los datos en tus manos.">
+<meta property="og:description" content="Tareas, documentos, bases de datos y pizarras para tu equipo. Gratis, de código abierto y con los datos en tus manos.">
 <meta property="og:image" content="https://lab.lorspi.com/kora/img/compartir.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#111317">
@@ -35,7 +35,7 @@
   <section class="ancho portada">
     <h1>Tus proyectos, en un lugar que es tuyo</h1>
     <div>
-      <p>Kora organiza las tareas y los documentos de tu equipo. Es gratis, de código abierto y guarda todo en una carpeta de tu computador o en la nube de tu propia cuenta.</p>
+      <p>Kora reúne las tareas, los documentos, las bases de datos y las pizarras de tu equipo. Es gratis, de código abierto y guarda todo en una carpeta de tu computador o en la nube de tu propia cuenta.</p>
       <p class="acciones">
         <a class="boton" href="https://kora.lorspi.com" target="_blank" rel="noopener">Abrir Kora<span class="oculto"> (se abre en una pestaña nueva)</span></a>
         <a class="boton linea" href="https://github.com/lorspi/Kora">Ver el código en GitHub</a>
@@ -48,13 +48,16 @@
     <h2 id="t-demo">Elige una característica y mírala funcionar</h2>
     <ul class="lista-demo">
       <li data-escena="tareas"><h3>Lista, Kanban y tabla</h3><p>Crea una tarea en segundos y mira la misma lista como te sirva en cada momento. Con prioridad, esfuerzo, fecha límite, subtareas y dependencias.</p></li>
-      <li data-escena="documentos"><h3>Documentos</h3><p>Un editor por bloques para actas, guías y planes: listas de tareas, tablas, imágenes y diagramas, junto a las tareas del proyecto.</p></li>
+      <li data-escena="documentos"><h3>Documentos</h3><p>Un editor por bloques para actas, guías y planes: listas de tareas, tablas, imágenes y diagramas. Se ordenan en carpetas, que pueden tener otras adentro.</p></li>
+      <li data-escena="bases"><h3>Bases de datos</h3><p>Tablas para cualquier cosa: proveedores, precios, contactos. Con columnas de texto, dinero, fecha, persona y más, y vistas que guardan sus filtros y su orden. Puedes pegar filas desde Excel.</p></li>
+      <li data-escena="pizarras"><h3>Pizarras</h3><p>Un lienzo para pensar dibujando. Cada forma puede abrir una tarea o un archivo, y también funciona sin conexión.</p></li>
+      <li data-escena="enlaces"><h3>Todo enlazado</h3><p>Enlaza tareas, documentos, pizarras y bases de datos mientras escribes, y mira desde dónde mencionan a cada uno.</p></li>
       <li data-escena="comentarios"><h3>Comentarios y menciones</h3><p>Comenta una frase concreta de un documento y menciona a quien deba verla. La conversación queda junto al texto.</p></li>
       <li data-escena="equipo"><h3>Edición en tiempo real</h3><p>En un proyecto en la nube, varias personas escriben a la vez en el mismo documento y cada una ve dónde está la otra.</p></li>
       <li data-escena="carga"><h3>Carga del equipo</h3><p>Cada tarea es una caja y cada persona, una torre. De un vistazo sabes quién tiene mucho, qué comparten y cuánto han avanzado.</p></li>
       <li data-escena="revisores"><h3>Responsables y revisores</h3><p>Unas personas hacen la tarea y otras la revisan. El estado decide a quién le toca ahora.</p></li>
       <li data-escena="avatares"><h3>Blobatares</h3><p>Un personaje para cada persona del equipo: diez formas, catorce expresiones y seis tonos, creados en tu propio navegador.</p></li>
-      <li data-escena="datos"><h3>Archivos que puedes abrir</h3><p>Los documentos son Markdown y las tareas, JSON. Puedes leerlos, copiarlos y editarlos con otros programas, aunque no uses Kora.</p></li>
+      <li data-escena="datos"><h3>Archivos que puedes abrir</h3><p>Los documentos son Markdown; las tareas y las bases de datos, JSON, y las pizarras se abren también en Excalidraw. Puedes leerlos, copiarlos y editarlos con otros programas, aunque no uses Kora.</p></li>
     </ul>
     <noscript><img class="fija" src="demo/tareas-kanban.webp" width="1600" height="900" alt="Un tablero Kanban en Kora con las tareas de un proyecto"></noscript>
   </section>
@@ -90,6 +93,13 @@
     <h2 id="t-guias">Guías en video</h2>
     <div class="videos">
       <figure>
+        <video controls preload="none" playsinline width="1280" height="720" poster="video/bases-de-datos-y-pizarras.webp" aria-label="Guía: bases de datos y pizarras">
+          <source src="video/bases-de-datos-y-pizarras.mp4" type="video/mp4">
+          <track kind="captions" srclang="es" label="Español" src="video/bases-de-datos-y-pizarras.vtt">
+        </video>
+        <figcaption><h3>Bases de datos y pizarras</h3><p>Cómo crear una tabla, dibujar en una pizarra, enlazar archivos con tareas y ordenar todo en carpetas. 1 min 58 s.</p></figcaption>
+      </figure>
+      <figure>
         <video controls preload="none" playsinline width="1280" height="720" poster="video/responsables-y-revisores.webp" aria-label="Guía: responsables y revisores">
           <source src="video/responsables-y-revisores.mp4" type="video/mp4">
           <track kind="captions" srclang="es" label="Español" src="video/responsables-y-revisores.vtt">
@@ -108,6 +118,7 @@
     <div class="novedades">
       <h2>Novedades</h2>
       <dl>
+        <div><dt>1.12</dt><dd><b>Bases de datos y pizarras.</b> Con enlaces entre tareas y archivos, y carpetas dentro de carpetas.</dd></div>
         <div><dt>1.11</dt><dd><b>Responsables y revisores.</b> El estado de la tarea decide a quién le toca.</dd></div>
         <div><dt>1.10</dt><dd><b>Carga del equipo.</b> Las tareas de cada persona, en cajas.</dd></div>
         <div><dt>1.9</dt><dd><b>Blobatares.</b> Un personaje como avatar.</dd></div>

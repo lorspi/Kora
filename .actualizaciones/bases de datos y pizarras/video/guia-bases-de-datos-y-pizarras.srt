@@ -1,0 +1,143 @@
+1
+00:00:00,500 --> 00:00:03,060
+Un proyecto es más que una lista de tareas.
+
+2
+00:00:03,060 --> 00:00:07,240
+También hay proveedores, comparaciones, diagramas y notas.
+
+3
+00:00:07,240 --> 00:00:11,140
+Y muchas veces, cada cosa termina en una app distinta.
+
+4
+00:00:11,140 --> 00:00:14,920
+Ahora, en Kora, todo eso puede vivir junto a tus tareas:
+
+5
+00:00:14,920 --> 00:00:18,500
+en bases de datos, en pizarras, y en carpetas.
+
+6
+00:00:18,979 --> 00:00:24,400
+En Documentos, abre el menú de una carpeta, y elige «Nueva base de datos».
+
+7
+00:00:24,400 --> 00:00:26,159
+Sirve para cualquier tabla:
+
+8
+00:00:26,159 --> 00:00:28,860
+proveedores, precios, contactos.
+
+9
+00:00:28,860 --> 00:00:30,559
+Cada columna tiene su tipo:
+
+10
+00:00:30,559 --> 00:00:34,179
+texto, dinero, fecha, persona, y más.
+
+11
+00:00:34,179 --> 00:00:38,000
+Para editar, escribe sobre la celda, como en una hoja de cálculo.
+
+12
+00:00:38,000 --> 00:00:40,660
+También puedes pegar filas desde Excel.
+
+13
+00:00:41,196 --> 00:00:44,036
+La misma tabla se puede mirar de varias formas.
+
+14
+00:00:44,036 --> 00:00:47,176
+Esta vista agrupa a los proveedores por estado.
+
+15
+00:00:47,176 --> 00:00:51,576
+Esta otra muestra solo el café, del más barato al más caro.
+
+16
+00:00:51,576 --> 00:00:54,256
+Cada vista guarda sus filtros y su orden.
+
+17
+00:00:54,256 --> 00:00:57,176
+Y debajo de cada columna, puedes ver un conteo,
+
+18
+00:00:57,176 --> 00:00:59,416
+un promedio, o una suma.
+
+19
+00:00:59,833 --> 00:01:03,772
+En una pizarra puedes dibujar diagramas, flechas y notas.
+
+20
+00:01:03,772 --> 00:01:06,273
+Y cada forma puede llevarte a otra parte.
+
+21
+00:01:06,273 --> 00:01:10,213
+Selecciona una, y elige «Enlazar tarea o archivo».
+
+22
+00:01:10,213 --> 00:01:12,113
+Busca la tarea, y listo:
+
+23
+00:01:12,113 --> 00:01:15,452
+la forma queda enlazada, con un icono que la abre.
+
+24
+00:01:15,961 --> 00:01:18,321
+También puedes enlazar mientras escribes.
+
+25
+00:01:18,321 --> 00:01:22,661
+En una tarea, un comentario o un documento, escribe dos corchetes,
+
+26
+00:01:22,661 --> 00:01:24,521
+y busca lo que necesitas:
+
+27
+00:01:24,521 --> 00:01:28,961
+otra tarea, un documento, una pizarra, o una base de datos.
+
+28
+00:01:28,961 --> 00:01:33,821
+Y en cada archivo, «Mencionado en» te dice desde dónde lo enlazan.
+
+29
+00:01:34,311 --> 00:01:37,151
+Las carpetas ahora pueden tener otras adentro.
+
+30
+00:01:37,151 --> 00:01:40,851
+Ábrelas desde la barra lateral, o desde la vista de Documentos.
+
+31
+00:01:40,851 --> 00:01:42,891
+¿Algo quedó en el lugar equivocado?
+
+32
+00:01:42,891 --> 00:01:45,091
+Arrástralo a otra carpeta.
+
+33
+00:01:45,503 --> 00:01:46,943
+¿Quieres verlo ya armado?
+
+34
+00:01:46,943 --> 00:01:50,003
+Crea un proyecto con datos de ejemplo, y explora.
+
+35
+00:01:50,003 --> 00:01:52,663
+Kora es gratis, y de código abierto.
+
+36
+00:01:52,663 --> 00:01:56,964
+Ábrela en tu navegador, ¡y prueba con tu próximo proyecto!

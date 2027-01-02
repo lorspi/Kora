@@ -1,0 +1,64 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Carrusel · Bases de datos y pizarras</title><link rel="stylesheet" href="kora.css">
+<style>
+.post .pie { bottom: 60px } .post p { margin-top: 30px } .eti { display: inline-block; font-size: 32px; font-weight: 700; color: var(--fondo); background: var(--amarillo); padding: 12px 28px; border-radius: 99px; margin-bottom: 40px }
+.zona { position: absolute; left: 84px; right: 84px; }
+.suelta { position: absolute; display: flex; flex-direction: column; align-items: center; gap: 16px; font-size: 34px; font-weight: 700; color: var(--suave) }
+.recorte { overflow: hidden } .recorte img { position: absolute; max-width: none; width: auto }
+</style><body>
+
+<section class="pieza post" data-out="carrusel/01-portada.png">
+  <span class="eti">Nuevo en Kora</span>
+  <h1>¿Cada cosa en <em>una app distinta?</em></h1>
+  <p>Ahora tus tablas y tus diagramas viven junto a tus tareas.</p>
+  <div class="suelta" style="left:110px;top:800px;transform:rotate(-7deg)"><div data-html="ficha('tabla',190)"></div>Proveedores</div>
+  <div class="suelta" style="left:435px;top:900px;transform:rotate(4deg)"><div data-html="ficha('tarea',190)"></div>Tareas</div>
+  <div class="suelta" style="left:750px;top:780px;transform:rotate(8deg)"><div data-html="ficha('pizarra',190)"></div>Diagramas</div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>Desliza →</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/02-bases-de-datos.png">
+  <h2>Bases de datos para <em>cualquier cosa</em></h2>
+  <p>Proveedores, precios, contactos… Se editan como una hoja de cálculo.</p>
+  <div class="ventana zona recorte" style="top:500px;height:630px"><img src="../../capturas/08-tabla.png" style="left:0;top:0;width:906px"></div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>2 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/03-vistas.png">
+  <h2>Una tabla, <em>varias formas de verla</em></h2>
+  <p>Cada vista guarda sus filtros y su orden.</p>
+  <div class="zona" style="top:490px;display:grid;gap:30px">
+    <div class="fila" style="padding:38px 40px"><span data-html="ficha('tabla',96)"></span><div>Por estado<p style="margin:6px 0 0;font-size:34px">Activos, en negociación, por contactar</p></div></div>
+    <div class="fila" style="padding:38px 40px"><span data-html="ficha('tabla',96)"></span><div>Por cerrar<p style="margin:6px 0 0;font-size:34px">Sin contrato, por próximo contacto</p></div></div>
+    <div class="fila" style="padding:38px 40px"><span data-html="ficha('tabla',96)"></span><div>Café, del más barato<p style="margin:6px 0 0;font-size:34px">Solo café, ordenado por precio</p></div></div>
+  </div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>3 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/04-pizarras.png">
+  <h2>Pizarras para <em>pensar dibujando</em></h2>
+  <p>Diagramas, flechas y notas. Cada forma puede abrir una tarea o un archivo.</p>
+  <div class="ventana zona recorte" style="left:54px;right:54px;top:600px;height:446px;background:#121212"><img src="../../capturas/09-dibujo.png" style="left:-690px;top:-158px;width:1690px"></div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>4 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/05-enlaces.png">
+  <h2>Escribe <em>[[</em> y enlaza lo que sea</h2>
+  <p>Tareas, documentos, pizarras y bases de datos. También desde un comentario.</p>
+  <div class="ventana zona recorte" style="top:520px;height:620px;background:#111317"><img src="../../capturas/06-enlazar.png" style="left:-1265px;top:-1385px;width:3600px"></div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>5 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/06-carpetas.png">
+  <h2>Carpetas <em>dentro de carpetas</em></h2>
+  <p>Ábrelas desde la barra lateral y arrastra los archivos para moverlos.</p>
+  <div class="tarjeta zona" style="top:500px;padding:44px 56px" data-html="rama('carpeta','Compras',0)+rama('carpeta','Comparativas',1)+rama('tabla','Pasarelas de pago',2)+rama('tabla','Proveedores',1)+rama('carpeta','Diseño',0)+rama('pizarra','Viaje de la suscripción',1)"></div>
+  <div class="pie"><img src="../assets/logo-dark.svg"><span>6 de 7</span></div>
+</section>
+
+<section class="pieza post" data-out="carrusel/07-pruebala.png" style="display:flex;flex-direction:column;justify-content:center">
+  <img src="../assets/logo-dark.svg" style="width:430px;margin:0 0 50px -34px">
+  <h1>Todo tu proyecto, <em>en un lugar</em></h1>
+  <p>Kora es gratis y de código abierto. Tus proyectos se quedan en una carpeta de tu computador, o en la nube de tu equipo.</p>
+  <div style="margin-top:60px;align-self:flex-start;background:var(--amarillo);color:var(--fondo);font-weight:800;font-size:54px;padding:30px 52px;border-radius:32px">kora.lorspi.com →</div>
+</section>
+<script src="kora.js"></script></body></html>

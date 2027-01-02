@@ -98,6 +98,8 @@ img, video { display: block; max-width: 100%; height: auto; }
 #guias { padding-block: clamp(64px, 8vw, 120px); }
 .videos { display: grid; grid-template-columns: 1fr 1fr; gap: 40px 32px; margin-top: 36px; }
 .videos video { width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; border: 1px solid var(--borde); background: #000; }
+/* Con un número impar de guías, la más reciente ocupa las dos columnas */
+@media (min-width: 641px) { .videos figure:first-child:nth-last-child(odd) { grid-column: 1 / -1; } }
 .videos h3 { margin-top: 18px; }
 .videos p { color: var(--suave); margin-top: 6px; }
 .novedades { display: grid; grid-template-columns: 1fr 2fr; gap: 20px 32px; margin-top: clamp(64px, 7vw, 96px); }

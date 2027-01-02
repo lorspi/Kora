@@ -1,7 +1,7 @@
 // Pantallas de la app real para la ventana de la landing → ../demo/<característica>-<paso>.webp y ../demo/<característica>.json
 //   1) En la rama main de Kora: npx vite --port=5199
 //   2) Solo para «equipo», en cloudflare-backend: npx wrangler dev --port 8799 --ip 127.0.0.1 --var ADMIN_TOKEN:prueba-local-123456
-//   3) node pantallas.mjs [tareas documentos comentarios equipo carga revisores avatares datos]
+//   3) node pantallas.mjs [tareas documentos bases pizarras enlaces comentarios equipo carga revisores avatares datos]
 //   Al terminar une las posiciones de cada escena en ../demo/marcas.js
 // Usa el proyecto ficticio de .actualizaciones y necesita ffmpeg y Playwright (ver muestra.mjs).
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -9,6 +9,7 @@ import { spawnSync } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { abrirMuestra } from '../.actualizaciones/responsables y revisores/fuentes/muestra.mjs';
+import { abrirMuestra as abrirEjemplo } from '../.actualizaciones/bases de datos y pizarras/fuentes/muestra.mjs'; // con las tareas del propio proyecto de ejemplo, a las que apuntan los enlaces
 
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '../demo'), VISTA = { width: 1600, height: 900 }, APP = process.env.APP ?? 'http://localhost:5199/';
 mkdirSync(OUT, { recursive: true });
@@ -51,9 +52,11 @@ const ESCENAS = {
     c.guarda(); await browser.close();
   },
   async documentos() {
-    const { p, browser } = await abrirMuestra(VISTA); const c = camara('documentos', p);
-    await menu(p, 'Documentos').click(); await quieto(p, 1200);
-    await c.foto('todos', { doc: p.locator('main').getByText('Guía de escritura', { exact: true }).last() });
+    const m = await abrirEjemplo(VISTA), { p, browser } = m; const c = camara('documentos', p);
+    await menu(p, 'Documentos').click(); await quieto(p, 1500);
+    await c.foto('todos', { carpeta: p.locator('main').getByText('Diseño', { exact: true }).first() });
+    await p.locator('main').getByText('Diseño', { exact: true }).first().click(); await quieto(p, 1500);
+    await c.foto('carpeta', { dentro: p.locator('main').getByText('Investigación', { exact: true }).locator('xpath=ancestor::*[contains(@class,"border")][1]'), doc: m.archivo('Guía de escritura') });
     await abrirDoc(p, 'Guía de escritura'); await quieto(p);
     const linea = p.locator('.ProseMirror p').filter({ hasText: 'Cómo le hablamos' }).first();
     await c.foto('abierto', { linea });
@@ -66,6 +69,46 @@ const ESCENAS = {
     await c.foto('casillas', { casillas: p.locator('.ProseMirror ul[data-type="taskList"]').first() });
     await abrirDoc(p, '📐 Arquitectura de la app').catch(() => abrirDoc(p, 'Arquitectura de la app')); await quieto(p, 2500);
     await c.foto('diagrama');
+    c.guarda(); await browser.close();
+  },
+  async bases() {
+    const m = await abrirEjemplo(VISTA), { p, browser, vista } = m; const c = camara('bases', p);
+    await m.abrirCarpeta('Compras'); await m.abrirTabla('Proveedores'); await quieto(p);
+    const cab = (id) => p.locator(`[data-header="${id}"]`), fila = await p.locator('[role=grid] [data-row]').filter({ hasText: 'Altos de Atitlán' }).boundingBox(), col = await cab('precio').boundingBox(), celda = [col.x, fila.y, col.width, fila.height];
+    await c.foto('tabla', { celda });
+    await p.mouse.click(celda[0] + 60, celda[1] + 18); await p.keyboard.type('10,9'); await p.waitForTimeout(300); await p.keyboard.press('Enter'); await quieto(p);
+    await c.foto('escrita', { celda, estado: vista('Por estado') });
+    await vista('Por estado').click(); await quieto(p); await c.foto('estado', { cafe: vista('Café, del más barato') });
+    await vista('Café, del más barato').click(); await quieto(p);
+    await c.foto('cafe', { orden: [1234, 78, 199, 28], promedio: p.getByLabel('Cálculo de Precio por kg') });
+    c.guarda(); await browser.close();
+  },
+  async pizarras() {
+    const m = await abrirEjemplo(VISTA), { p, browser } = m; const c = camara('pizarras', p), rombo = [943, 457];
+    await m.abrirCarpeta('Diseño'); await m.abrirPizarra('Viaje de la suscripción'); await quieto(p);
+    const enlazar = p.getByRole('button', { name: 'Enlazar tarea o archivo' });
+    await c.foto('dibujo', { forma: [rombo[0] - 90, rombo[1] - 20, 80, 52] });
+    await p.mouse.click(rombo[0] - 50, rombo[1]); await p.waitForTimeout(500); await c.foto('elegida', { enlazar });
+    await enlazar.click(); await p.waitForTimeout(300); await p.keyboard.type('prototipo'); await p.waitForTimeout(400);
+    const opcion = p.getByRole('option').first(); await c.foto('buscar', { opcion });
+    await opcion.click(); await p.waitForTimeout(500); await p.mouse.click(700, 800); await quieto(p, 6000);
+    await c.foto('enlazada', { icono: [1018, 362, 34, 34] });
+    await p.mouse.move(1035, 378); await p.waitForTimeout(300); await p.mouse.click(1035, 378); await quieto(p, 1800); await c.foto('abierta');
+    c.guarda(); await browser.close();
+  },
+  async enlaces() {
+    const m = await abrirEjemplo(VISTA), { p, browser } = m; const c = camara('enlaces', p);
+    await m.archivo('Hoja de ruta').click(); await p.waitForSelector('.ProseMirror'); await p.waitForTimeout(2000);
+    await p.locator('.ProseMirror li').last().click(); await p.keyboard.press('Control+End'); await p.waitForTimeout(300);
+    await p.keyboard.type('Los proveedores están en [['); await p.waitForTimeout(600); await quieto(p, 300);
+    const lista = p.getByRole('listbox', { name: 'Enlazar tarea o archivo' }), opcion = lista.getByRole('option').filter({ hasText: 'Proveedores' }), linea = p.locator('.ProseMirror p').filter({ hasText: 'Los proveedores' });
+    await c.foto('corchetes', { lista, opcion });
+    await opcion.click(); await quieto(p); await c.foto('enlace', { enlace: linea.getByText('Proveedores').last() });
+    await p.keyboard.press('Control+s'); await p.waitForTimeout(1500);
+    await m.abrirCarpeta('Compras'); await m.abrirTabla('Proveedores'); await p.getByLabel('Mencionado en').click(); await p.waitForTimeout(900);
+    const sale = p.getByText('Mencionado en', { exact: true }).locator('xpath=..');
+    await c.foto('mencionado', { sale, tarea: sale.getByRole('button').filter({ hasText: 'TSK-' }).first() });
+    await sale.getByRole('button').filter({ hasText: 'TSK-' }).first().click(); await quieto(p, 1500); await c.foto('tarea');
     c.guarda(); await browser.close();
   },
   async comentarios() {
@@ -164,20 +207,23 @@ const ESCENAS = {
   async datos() {
     // Los archivos de verdad que escribe Kora, vistos en un explorador cualquiera
     const { p, browser } = await abrirMuestra(VISTA); const c = camara('datos', p);
-    const { arbol, tarea, doc } = await p.evaluate(async () => {
+    const { arbol, tarea, doc, tabla } = await p.evaluate(async () => {
       const r = await (await navigator.storage.getDirectory()).getDirectoryHandle('proyecto');
-      const lee = async (d, f) => (await (await (d === '' ? r : await r.getDirectoryHandle(d)).getFileHandle(f)).getFile()).text();
+      const lee = async (ruta, f) => { let d = r; for (const x of ruta.split('/')) d = await d.getDirectoryHandle(x); return (await (await d.getFileHandle(f)).getFile()).text(); };
       const anda = async (d, n) => { const o = []; for await (const [k, h] of d.entries()) o.push([n, k, h.kind === 'directory', h.kind === 'directory' ? await anda(h, n + 1) : null]); return o.sort((a, b) => b[2] - a[2] || a[1].localeCompare(b[1], 'es', { numeric: true })); };
-      return { arbol: await anda(r, 0), tarea: await lee('tasks', 'task-muestra-9.json'), doc: await lee('docs', 'guia-de-escritura.md') };
+      return { arbol: await anda(r, 0), tarea: await lee('tasks', 'task-muestra-9.json'), doc: await lee('docs', 'guia-de-escritura.md'), tabla: await lee('docs/Compras', 'proveedores.tabla.json') };
     });
     await menu(p, 'Documentos').click(); await quieto(p, 1200); await c.foto('app', { chip: p.locator('#app-sidebar').getByText('Carpeta Local') });
-    const lineas = []; const plano = (o) => o.forEach(([n, k, dir, h]) => { lineas.push([n, k, dir]); if (dir) { const v = ['activity', 'attachments', 'images'].includes(k) ? [] : k === 'tasks' ? h.slice(5, 11) : k === 'lists' ? h.slice(0, 2) : h; plano(v); if (v.length && v.length < h.length) lineas.push([n + 1, `… y ${h.length - v.length} más`, false]); } });
+    const PLEGADAS = ['activity', 'attachments', 'images', 'lists', 'Reuniones'], lineas = []; const plano = (o) => o.forEach(([n, k, dir, h]) => { lineas.push([n, k, dir]); if (dir) { const v = PLEGADAS.includes(k) ? [] : k === 'tasks' ? h.slice(6, 10) : h; plano(v); if (v.length && v.length < h.length) lineas.push([n + 1, `… y ${h.length - v.length} más`, false]); } });
     plano(arbol); const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-    const json = esc(JSON.stringify(JSON.parse(tarea), null, 2)).replace(/"([^"]+)":/g, '<b>"$1"</b>:').replace(/: ("[^"]*"|\d+)/g, ': <i>$1</i>');
+    const color = (s) => esc(s).replace(/"([^"]+)":/g, '<b>"$1"</b>:').replace(/: ?("[^"]*"|\d+)/g, ': <i>$1</i>'), json = color(JSON.stringify(JSON.parse(tarea), null, 2));
+    const filas = color(tabla.slice(tabla.indexOf('"rows"')));
     const q = await browser.contexts()[0].newPage(); await q.setViewportSize(VISTA);
-    const pinta = (abierto, texto) => q.setContent(`<style>*{box-sizing:border-box;margin:0}body{background:#111317;color:#f4f3f1;font:21px/1.62 Consolas,monospace;display:grid;grid-template-columns:560px 1fr;height:900px;overflow:hidden}aside{background:#1a1d23;border-right:1px solid #2f343e;padding:26px 0;font-size:19px;line-height:30px}aside div{padding-right:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#a3a9b5}aside .d{color:#f4f3f1;font-weight:700}aside .on{background:#33290a;color:#febe00}header{font:700 20px Sen,"Segoe UI",sans-serif;padding:0 28px 18px;color:#f4f3f1}main{padding:34px 44px}main p{color:#a3a9b5;margin-bottom:22px;font-size:19px}pre{font:inherit;white-space:pre-wrap}pre b{color:#6db3f7;font-weight:400}pre i{color:#8fd6a5;font-style:normal}</style><aside><header>Mi carpeta / Café Origen</header>${lineas.map(([n, k, d]) => `<div class="${d ? 'd' : ''} ${k === abierto ? 'on' : ''}" style="padding-left:${28 + n * 28}px">${d ? (['activity', 'attachments'].includes(k) ? '▸ ' : '▾ ') : '  '}${esc(k)}${d ? '/' : ''}</div>`).join('')}</aside><main>${abierto ? `<p>${abierto}</p>` : ''}<pre>${texto}</pre></main>`);
+    const pinta = (abierto, texto) => q.setContent(`<style>*{box-sizing:border-box;margin:0}body{background:#111317;color:#f4f3f1;font:21px/1.62 Consolas,monospace;display:grid;grid-template-columns:560px 1fr;height:900px;overflow:hidden}aside{background:#1a1d23;border-right:1px solid #2f343e;padding:26px 0;font-size:19px;line-height:30px}aside div{padding-right:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#a3a9b5}aside .d{color:#f4f3f1;font-weight:700}aside .on{background:#33290a;color:#febe00}header{font:700 20px Sen,"Segoe UI",sans-serif;padding:0 28px 18px;color:#f4f3f1}main{padding:34px 44px}main p{color:#a3a9b5;margin-bottom:22px;font-size:19px}pre{font:inherit;white-space:pre-wrap}pre b{color:#6db3f7;font-weight:400}pre i{color:#8fd6a5;font-style:normal}</style><aside><header>Mi carpeta / Café Origen</header>${lineas.map(([n, k, d]) => `<div class="${d ? 'd' : ''} ${k === abierto ? 'on' : ''}" style="padding-left:${28 + n * 28}px">${d ? (PLEGADAS.includes(k) ? '▸ ' : '▾ ') : '  '}${esc(k)}${d ? '/' : ''}</div>`).join('')}</aside><main>${abierto ? `<p>${abierto}</p>` : ''}<pre>${texto}</pre></main>`);
     await pinta('', ''); await c.foto('carpeta', { json: q.getByText('task-muestra-9.json'), md: q.getByText('guia-de-escritura.md') }, q);
-    await pinta('task-muestra-9.json', json); await c.foto('json', {}, q);
+    const md = q.getByText('guia-de-escritura.md').first(), nombre = q.getByText('proveedores.tabla.json').first();
+    await pinta('task-muestra-9.json', json); await c.foto('json', { tabla: nombre }, q);
+    await pinta('proveedores.tabla.json', filas); await c.foto('tabla', { md }, q);
     await pinta('guia-de-escritura.md', esc(doc)); await c.foto('md', {}, q);
     c.guarda(); await browser.close();
   },

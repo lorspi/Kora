@@ -1,0 +1,65 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><title>Video · Bases de datos y pizarras</title><link rel="stylesheet" href="kora.css">
+<style>
+/* La voz entra en 0,3 s. Los tiempos siguen sus palabras (assets/voz.palabras.json + 0,3): si cambia el audio, hay que ajustarlos. */
+.sc { position: absolute; inset: 0; visibility: hidden; } .in { position: absolute; inset: 250px 84px 330px; }
+.sc h1 { font-size: 124px } .abs { position: absolute; }
+.app { position: absolute; width: 480px; padding: 40px; display: flex; flex-direction: column; gap: 26px; font-size: 46px; font-weight: 700 } .app small { display: block; font-size: 34px; font-weight: 500; color: var(--suave); margin-top: 6px }
+.et { font-size: 46px; font-weight: 700; padding: 22px 38px; border-radius: 99px; background: var(--tarjeta); border: 3px solid #10b981 }
+</style><body>
+<section class="pieza alta" id="v" data-video="video/bases-de-datos-y-pizarras.mp4" data-dur="28" data-audio="../assets/voz.mp3" data-audio-at="0.3">
+
+  <div class="sc" data-t="0,5.85"><div class="in"><h1>¿Cada cosa en <em>otra app?</em></h1></div>
+    <div class="tarjeta app" data-in="0.3" data-r="-5" style="left:84px;top:640px"><div data-html="ficha('tabla',130)"></div><div>Proveedores<small>En una hoja de cálculo</small></div></div>
+    <div class="tarjeta app" data-in="2.5" data-r="5" style="left:520px;top:960px"><div data-html="ficha('pizarra',130)"></div><div>Diagramas<small>En otra app</small></div></div>
+    <div class="tarjeta app" data-in="4.1" data-r="-3" style="left:130px;top:1260px"><div data-html="ficha('tarea',130)"></div><div>Tareas<small>En otra más</small></div></div></div>
+
+  <div class="sc" data-t="5.85,9.2"><div class="in"><div style="display:flex;align-items:center;gap:34px"><img src="../assets/icon.svg" id="ico" style="width:150px"><p data-in="6.1" style="font-size:56px;font-weight:600">Lo nuevo de Kora</p></div>
+    <h1 data-in="6.5" style="margin-top:44px">Todo vive en <em>tu proyecto</em></h1></div>
+    <div class="tarjeta abs" id="caja" style="left:84px;right:84px;top:930px;height:440px"></div>
+    <div class="abs junta" data-x="-60" data-y="430" style="left:154px;top:1040px;" data-html="ficha('tabla',220)"></div><div class="abs junta" data-x="0" data-y="520" style="left:430px;top:1040px" data-html="ficha('pizarra',220)"></div><div class="abs junta" data-x="60" data-y="430" style="left:706px;top:1040px" data-html="ficha('tarea',220)"></div></div>
+
+  <div class="sc" data-t="9.2,13.05"><div class="in"><h1 data-in="9.2">Crea <em>bases de datos</em></h1></div>
+    <div class="ventana abs" data-in="9.5" style="left:54px;right:54px;top:600px;height:676px"><img src="../../capturas/08-tabla.png"></div>
+    <div class="abs" style="left:0;right:0;top:1350px;display:flex;justify-content:center;gap:28px"><span class="et" data-in="10.65">Filtros</span><span class="et" data-in="11.4">Vistas</span><span class="et" data-in="12.1">Cálculos</span></div></div>
+
+  <div class="sc" data-t="13.05,15.05"><div class="in"><h1 data-in="13.05">Dibuja <em>tus ideas</em></h1></div>
+    <svg class="abs" id="dib" style="left:54px;top:640px" width="972" height="800" viewBox="0 0 972 800" fill="none" stroke="#f4f3f1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+      <g pathLength="1"><path pathLength="1" fill="#5c4200" d="M60,92 C60,62 76,52 104,50 L322,46 C350,46 364,62 364,90 L366,196 C366,226 350,238 322,238 L102,242 C74,242 60,228 60,198 Z"/><path pathLength="1" d="M392,146 C440,132 500,134 548,148 M548,148 l-32,-22 M548,148 l-34,18"/><path pathLength="1" fill="#46307a" d="M740,24 L916,148 L738,272 L572,146 Z"/><path pathLength="1" d="M742,296 C752,360 752,410 742,470 M742,470 l-22,-32 M742,470 l26,-28"/><path pathLength="1" fill="#0f4467" d="M566,542 C566,512 582,500 610,500 L872,496 C900,496 916,512 916,540 L918,656 C918,686 902,698 874,698 L608,702 C580,702 566,688 566,658 Z"/></g>
+      <g id="rot" fill="#f4f3f1" stroke="none" font-family="Sen" font-weight="700" font-size="40" text-anchor="middle"><text x="213" y="158">Conoce Kora</text><text x="743" y="162">¿Le sirve?</text><text x="742" y="614">La prueba</text></g></svg></div>
+
+  <div class="sc" data-t="15.05,18.95"><div class="in"><h1 data-in="15.05">Enlaza todo <em>con tus tareas</em></h1></div>
+    <div class="tarjeta abs" data-in="15.3" style="left:84px;right:84px;top:720px;padding:50px 54px;height:210px"><p style="margin:0 0 14px;font-size:32px">Comentario</p><div id="esc" style="font-size:43px;font-weight:600;display:flex;align-items:center;gap:16px;white-space:nowrap"><span id="tx"></span><span class="men" id="men"><span data-html="icono('tabla',40)"></span>Proveedores</span></div></div>
+    <div class="tarjeta abs" id="menu" style="left:270px;width:726px;top:900px;padding:22px;font-size:42px;font-weight:700"><div class="op"><span data-html="icono('tabla',54)"></span>Proveedores</div><div class="op"><span data-html="icono('pizarra',54)"></span>Viaje de la suscripción</div><div class="op"><span data-html="icono('tarea',54)"></span>TSK-001 Pagos</div></div></div>
+
+  <div class="sc" data-t="18.95,22.95"><div class="in"><h1 data-in="18.95">Carpetas <em>dentro de carpetas</em></h1></div>
+    <div class="tarjeta abs" data-in="19.3" style="left:84px;right:84px;top:740px;height:640px;padding:50px 56px"><div class="nodo" data-in="20.1" data-html="rama('carpeta','Compras',0)"></div><div class="nodo" data-in="21.2" data-html="rama('carpeta','Comparativas',1)"></div><div class="nodo" data-in="21.75" data-html="rama('tabla','Pasarelas de pago',2)"></div><div class="nodo" data-in="20.5" data-html="rama('tabla','Proveedores',1)"></div><div class="nodo" data-in="20.3" data-html="rama('carpeta','Diseño',0)"></div><div class="nodo" data-in="20.7" data-html="rama('pizarra','Viaje de la suscripción',1)"></div></div></div>
+
+  <div class="sc" data-t="22.95,40"><div class="in"><img src="../assets/logo-dark.svg" data-in="22.95" style="width:430px;margin-left:-34px"><h1 data-in="23.3" style="margin-top:20px">Es gratis y funciona en <em>tu navegador</em></h1>
+    <div class="ventana abs" data-in="24" style="left:0;top:620px;width:1080px"><img src="../../capturas/01-base-de-datos.png"></div></div>
+    <div class="abs" style="left:0;right:0;bottom:0;height:640px;background:linear-gradient(transparent,var(--fondo) 42%)"></div>
+    <div class="abs" data-in="25.3" style="left:84px;bottom:400px;background:var(--amarillo);color:var(--fondo);font-weight:800;font-size:64px;padding:32px 54px;border-radius:32px">kora.lorspi.com →</div>
+    <p class="abs" data-in="25.6" style="left:84px;bottom:320px;font-size:28px">Voz generada con inteligencia artificial</p></div>
+</section>
+<style>.op { display: flex; align-items: center; gap: 22px; padding: 20px 22px; border-radius: 20px } .op:first-child { background: #282c34 }</style>
+<script src="kora.js"></script><script>
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+const k = (t, a, d) => Math.min(1, Math.max(0, (t - a) / d)), sale = (x) => 1 - (1 - x) ** 3, suave = (x) => (x < .5 ? 4 * x ** 3 : 1 - (2 - 2 * x) ** 3 / 2);
+const rebote = (x) => (x >= 1 ? 1 : 1 + 2.7 * (x - 1) ** 3 + 1.7 * (x - 1) ** 2);
+const FRASE = 'Los datos están en [[';
+window.at = (t) => {
+  $$('.sc').forEach((s) => { const [a, b] = s.dataset.t.split(',').map(Number); s.style.visibility = t >= a && t < b ? 'visible' : 'hidden'; });
+  $$('[data-in]').forEach((e) => { const x = sale(k(t, +e.dataset.in, .5)); e.style.opacity = x; e.style.transform = `translateY(${(1 - x) * 50}px) rotate(${(e.dataset.r ?? 0) * x + (e.dataset.r ? Math.sin(t * 1.6 + +e.dataset.r) * .8 : 0)}deg)`; });
+  $('#ico').style.transform = `scale(${rebote(k(t, 5.9, .5))}) rotate(${(1 - sale(k(t, 5.9, .9))) * -90}deg)`;
+  // 2 · Las tres cosas entran en el proyecto
+  const j = suave(k(t, 7.1, .9)); $('#caja').style.opacity = k(t, 6.9, .4);
+  $$('.junta').forEach((e, i) => { e.style.opacity = k(t, 6.7, .3); e.style.transform = `translate(${e.dataset.x * (1 - j)}px,${e.dataset.y * (1 - j)}px) scale(${1 + .12 * Math.sin(Math.PI * k(t, 8 + i * .12, .4))})`; });
+  // 4 · Se dibuja trazo a trazo
+  $$('#dib path').forEach((e, i) => { const x = suave(k(t, 13.15 + i * .25, .42)); e.style.strokeDasharray = 1; e.style.strokeDashoffset = 1 - x; e.style.opacity = x > 0 ? 1 : 0; e.style.fillOpacity = e.getAttribute('fill') ? k(t, 13.45 + i * .25, .25) : 0; });
+  $$('#rot text').forEach((e, i) => { e.style.opacity = k(t, 13.5 + i * .5, .25); });
+  // 5 · Dos corchetes, el menú y la mención
+  const puesto = t >= 18.35, n = Math.round(FRASE.length * k(t, 15.7, 1.7)), corch = t < 17.6 ? Math.min(n, FRASE.length - 2) : FRASE.length;
+  $('#tx').textContent = puesto ? 'Los datos están en' : FRASE.slice(0, corch) + (Math.floor(t * 2.5) % 2 ? '|' : ''); $('#men').style.display = puesto ? '' : 'none';
+  const mn = puesto ? 1 - k(t, 18.35, .15) : sale(k(t, 17.75, .3)); $('#menu').style.opacity = mn; $('#menu').style.transform = `translateY(${(1 - mn) * 30}px)`;
+};
+const t0 = performance.now(); (function loop() { if (document.body.classList.contains('render')) return; window.at(((performance.now() - t0) / 1000) % 28); requestAnimationFrame(loop); })();
+</script></body></html>
