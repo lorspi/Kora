@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export type ContextMenuItem =
   | {
@@ -54,12 +55,13 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, items, onClose }
     };
   }, [onClose]);
 
-  return (
+  // On the body: inside the sidebar, its stacking context would leave the menu behind the page
+  return createPortal(
     <div
       ref={menuRef}
       role="menu"
       style={{ left: position.left, top: position.top }}
-      className="fixed z-50 min-w-48 py-1 rounded-lg border border-border bg-card shadow-lg text-xs select-none"
+      className="fixed z-[9990] min-w-48 py-1 rounded-lg border border-border bg-card shadow-lg text-xs select-none"
       onContextMenu={(e) => e.preventDefault()}
     >
       {items.map((item, idx) =>
@@ -85,6 +87,7 @@ export const ContextMenu: React.FC<ContextMenuProps> = ({ x, y, items, onClose }
           </button>
         )
       )}
-    </div>
+    </div>,
+    document.body
   );
 };

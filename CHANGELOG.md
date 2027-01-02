@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.12.1] — 2027-01-01
+
+### Fixed
+
+- **Menú de carpetas y archivos tapado en la barra lateral**
+  En Documentos, el menú `…` de la barra lateral quedaba detrás del contenido de la página y no se podían usar todas sus opciones. Ahora se muestra completo, por encima de todo.
+
 ## [1.12.0] — 2027-01-01
 
 ### Added
